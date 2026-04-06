@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Category, MenuItem, MenuItemVariant, MenuItemAddon, ModuleKey } from "@/lib/types/database";
 import { ALLERGEN_LIST, DIETARY_TAGS, BADGE_OPTIONS } from "@/lib/types/database";
-import { Plus, Trash2, GripVertical, Save, X, Clock, Flame } from "lucide-react";
+import { Plus, Trash2, GripVertical, Save, Clock, Flame } from "lucide-react";
+import Modal from "@/components/modal";
+import ImageUpload from "@/components/image-upload";
 
 interface CategoryWithItems extends Category {
   menu_items: MenuItem[];
@@ -301,17 +303,12 @@ export default function AdminMenuPage() {
       ))}
 
       {/* Edit modal */}
-      {editingItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-auto rounded-2xl bg-white">
-            {/* Modal header */}
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-white px-6 py-4">
-              <h3 className="text-lg font-bold">{editingItem.id ? "Izmeni stavku" : "Nova stavka"}</h3>
-              <button onClick={() => setEditingItem(null)} className="rounded-lg p-1 hover:bg-gray-100"><X size={20} /></button>
-            </div>
+      <Modal open={!!editingItem} onClose={() => setEditingItem(null)} title={editingItem?.id ? "Izmeni stavku" : "Nova stavka"} maxWidth="max-w-2xl">
+        {editingItem && (
+          <>
 
             {/* Tabs */}
-            <div className="flex border-b border-border bg-gray-50 px-6">
+            <div className="flex border-b border-border dark:border-gray-700 bg-gray-50 dark:bg-[#161616] px-6">
               {tabs.filter((t) => t.show).map((tab) => (
                 <button key={tab.id} onClick={() => setEditTab(tab.id)}
                   className={`px-4 py-2.5 text-sm font-medium border-b-2 transition ${editTab === tab.id ? "border-brand text-brand" : "border-transparent text-muted hover:text-gray-700"}`}>
@@ -340,10 +337,11 @@ export default function AdminMenuPage() {
                       placeholder="299" className="w-full rounded-lg border border-border px-4 py-2 focus:border-brand focus:outline-none" />
                   </div>
                   <div>
-                    <label className="mb-1 block text-sm font-medium">URL slike</label>
-                    <input value={editingItem.image_url || ""} onChange={(e) => setEditingItem({ ...editingItem, image_url: e.target.value })}
-                      placeholder="https://..." className="w-full rounded-lg border border-border px-4 py-2 focus:border-brand focus:outline-none" />
-                    {editingItem.image_url && <img src={editingItem.image_url} alt="" className="mt-2 h-24 rounded-lg object-cover" />}
+                    <label className="mb-1 block text-sm font-medium">Slika</label>
+                    <ImageUpload
+                      value={editingItem.image_url || null}
+                      onChange={(url) => setEditingItem({ ...editingItem, image_url: url || null })}
+                    />
                   </div>
                 </div>
               )}
@@ -502,15 +500,15 @@ export default function AdminMenuPage() {
             </div>
 
             {/* Modal footer */}
-            <div className="sticky bottom-0 flex gap-2 border-t border-border bg-white px-6 py-4">
-              <button onClick={() => setEditingItem(null)} className="flex-1 rounded-lg border border-border py-2.5 font-medium hover:bg-gray-50">Otkaži</button>
+            <div className="sticky bottom-0 flex gap-2 border-t border-border dark:border-gray-700 bg-white dark:bg-[#1e1e1e] px-6 py-4">
+              <button onClick={() => setEditingItem(null)} className="flex-1 rounded-lg border border-border dark:border-gray-600 py-2.5 font-medium hover:bg-gray-50 dark:hover:bg-gray-800">Otkaži</button>
               <button onClick={saveItem} disabled={saving} className="flex-1 rounded-lg bg-brand py-2.5 font-medium text-white hover:bg-brand-dark disabled:opacity-50">
                 <Save size={16} className="mr-1 inline" /> {saving ? "Čuvanje..." : "Sačuvaj"}
               </button>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Modal>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useToast } from "@/components/toast";
 import { Plus, Trash2, Save, Store, ExternalLink, Settings2 } from "lucide-react";
 import Link from "next/link";
+import Modal from "@/components/modal";
 import type { ModuleKey, RestaurantModule } from "@/lib/types/database";
 import { ALL_MODULES } from "@/lib/types/database";
 
@@ -186,42 +187,38 @@ export default function RestaurantsPage() {
       </div>
 
       {/* Edit restaurant modal */}
-      {editing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6">
-            <h3 className="mb-4 text-lg font-bold">{editing.id ? "Izmeni restoran" : "Novi restoran"}</h3>
-            <div className="space-y-3">
-              <input value={editing.name || ""} onChange={(e) => setEditing({ ...editing, name: e.target.value })}
-                placeholder="Naziv restorana" className="w-full rounded-lg border border-border px-4 py-2 focus:border-brand focus:outline-none" />
-              <input value={editing.slug || ""} onChange={(e) => setEditing({ ...editing, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "") })}
-                placeholder="Slug (npr. moj-restoran)" className="w-full rounded-lg border border-border px-4 py-2 focus:border-brand focus:outline-none" />
-              <input value={editing.address || ""} onChange={(e) => setEditing({ ...editing, address: e.target.value })}
-                placeholder="Adresa" className="w-full rounded-lg border border-border px-4 py-2 focus:border-brand focus:outline-none" />
-              <input value={editing.phone || ""} onChange={(e) => setEditing({ ...editing, phone: e.target.value })}
-                placeholder="Telefon" className="w-full rounded-lg border border-border px-4 py-2 focus:border-brand focus:outline-none" />
-              {!editing.id && (
-                <input value={editing.owner_email || ""} onChange={(e) => setEditing({ ...editing, owner_email: e.target.value })}
-                  placeholder="Email vlasnika (za login)" type="email"
-                  className="w-full rounded-lg border border-border px-4 py-2 focus:border-brand focus:outline-none" />
-              )}
-            </div>
-            <div className="mt-4 flex gap-2">
-              <button onClick={() => setEditing(null)} className="flex-1 rounded-lg border border-border py-2 font-medium hover:bg-gray-50">Otkazi</button>
+      <Modal open={!!editing} onClose={() => setEditing(null)} title={editing?.id ? "Izmeni restoran" : "Novi restoran"}>
+        {editing && (
+          <div className="px-6 py-4 space-y-3">
+            <input value={editing.name || ""} onChange={(e) => setEditing({ ...editing, name: e.target.value })}
+              placeholder="Naziv restorana" className="w-full rounded-lg border border-border dark:border-gray-600 px-4 py-2 focus:border-brand focus:outline-none" />
+            <input value={editing.slug || ""} onChange={(e) => setEditing({ ...editing, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "") })}
+              placeholder="Slug (npr. moj-restoran)" className="w-full rounded-lg border border-border dark:border-gray-600 px-4 py-2 focus:border-brand focus:outline-none" />
+            <input value={editing.address || ""} onChange={(e) => setEditing({ ...editing, address: e.target.value })}
+              placeholder="Adresa" className="w-full rounded-lg border border-border dark:border-gray-600 px-4 py-2 focus:border-brand focus:outline-none" />
+            <input value={editing.phone || ""} onChange={(e) => setEditing({ ...editing, phone: e.target.value })}
+              placeholder="Telefon" className="w-full rounded-lg border border-border dark:border-gray-600 px-4 py-2 focus:border-brand focus:outline-none" />
+            {!editing.id && (
+              <input value={editing.owner_email || ""} onChange={(e) => setEditing({ ...editing, owner_email: e.target.value })}
+                placeholder="Email vlasnika (za login)" type="email"
+                className="w-full rounded-lg border border-border dark:border-gray-600 px-4 py-2 focus:border-brand focus:outline-none" />
+            )}
+            <div className="flex gap-2 pt-2">
+              <button onClick={() => setEditing(null)} className="flex-1 rounded-lg border border-border dark:border-gray-600 py-2 font-medium hover:bg-gray-50 dark:hover:bg-gray-800">Otkazi</button>
               <button onClick={saveRestaurant} disabled={saving}
                 className="flex-1 rounded-lg bg-brand py-2 font-medium text-white hover:bg-brand-dark disabled:opacity-50">
                 <Save size={16} className="mr-1 inline" /> Sacuvaj
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
 
       {/* Modules modal */}
       {modulesFor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-lg font-bold">Moduli: {modulesFor.name}</h3>
+        <Modal open={true} onClose={() => setModulesFor(null)} title={`Moduli: ${modulesFor.name}`} maxWidth="max-w-lg">
+          <div className="px-6 py-4">
+            <div className="mb-4 flex items-center justify-end">
               <div className="flex gap-2">
                 <button
                   onClick={() => toggleAll(true)}
@@ -295,7 +292,7 @@ export default function RestaurantsPage() {
               </button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

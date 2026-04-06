@@ -128,7 +128,7 @@ export function AdminNav() {
   const isMoreActive = filteredMoreNav.some((item) => pathname.startsWith(item.href));
 
   return (
-    <nav className="border-b border-border bg-white">
+    <nav className="border-b border-border dark:border-gray-700 bg-white dark:bg-[#1a1a1a]">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2">
         <Link href="/admin/menu" className="text-lg font-bold text-brand shrink-0">
           🍔 BrzoJelo
@@ -184,7 +184,7 @@ export function AdminNav() {
             </button>
 
             {menuOpen && (
-              <div className="absolute right-0 top-full mt-1 z-50 w-56 rounded-xl border border-border bg-white py-1 shadow-lg">
+              <div className="absolute right-0 top-full mt-1 z-50 w-56 rounded-xl border border-border dark:border-gray-700 bg-white dark:bg-[#1e1e1e] py-1 shadow-lg">
                 {filteredMoreNav.map((item) => {
                   const active = pathname.startsWith(item.href);
                   return (
