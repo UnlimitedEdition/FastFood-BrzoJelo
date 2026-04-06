@@ -274,6 +274,9 @@ export interface Driver {
   phone: string;
   pin: string;
   active: boolean;
+  avg_rating: number;
+  total_deliveries: number;
+  earnings_per_delivery: number;
 }
 
 export interface Delivery {
@@ -284,6 +287,10 @@ export interface Delivery {
   address: string;
   lat: number | null;
   lng: number | null;
+  estimated_minutes: number | null;
+  accepted_at: string | null;
+  picked_up_at: string | null;
+  delivered_at: string | null;
   created_at: string;
 }
 
@@ -334,5 +341,39 @@ export interface PushSubscription {
   driver_id: string | null;
   order_id: string | null;
   active: boolean;
+  created_at: string;
+}
+
+export interface DeliveryRating {
+  id: string;
+  delivery_id: string;
+  order_id: string;
+  driver_id: string;
+  rating: number;
+  comment: string | null;
+  created_at: string;
+}
+
+export interface DeliveryPhoto {
+  id: string;
+  delivery_id: string;
+  photo_url: string;
+  uploaded_at: string;
+}
+
+export interface DeliveryChatMessage {
+  id: string;
+  delivery_id: string;
+  sender: "driver" | "customer";
+  message: string;
+  created_at: string;
+}
+
+export interface DriverEarning {
+  id: string;
+  driver_id: string;
+  order_id: string;
+  delivery_id: string;
+  amount: number;
   created_at: string;
 }

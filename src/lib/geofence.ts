@@ -15,6 +15,19 @@ export function getDistanceMeters(
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+// ETA calculation: distance / 30 km/h average city speed
+export function estimateMinutes(
+  fromLat: number,
+  fromLng: number,
+  toLat: number,
+  toLng: number
+): number {
+  const distanceMeters = getDistanceMeters(fromLat, fromLng, toLat, toLng);
+  const distanceKm = distanceMeters / 1000;
+  const minutes = Math.ceil(distanceKm / 0.5); // 30 km/h = 0.5 km/min
+  return Math.max(2, minutes); // minimum 2 minutes
+}
+
 export function checkLocation(
   restaurantLat: number,
   restaurantLng: number,

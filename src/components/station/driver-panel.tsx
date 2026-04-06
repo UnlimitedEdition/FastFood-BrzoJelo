@@ -3,9 +3,10 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Delivery, Order, OrderItem, MenuItem, DeliveryStatus } from "@/lib/types/database";
-import { MapPin, Phone, Navigation, Check, Truck, Bell, Clock } from "lucide-react";
+import { MapPin, Phone, Navigation, Check, Truck, Bell, Clock, MessageCircle } from "lucide-react";
 import { playNotificationSound } from "@/lib/notifications";
 import { QRCodeSVG } from "qrcode.react";
+import DeliveryPhoto from "@/components/delivery/delivery-photo";
 
 interface DeliveryWithOrder extends Delivery {
   order: Order & {
@@ -51,6 +52,16 @@ export default function DriverPanel({ restaurantId, driverId, enableGps = true }
   const [loading, setLoading] = useState(true);
   const [completedOrder, setCompletedOrder] = useState<{ orderId: string; total: number } | null>(null);
   const geoWatchRef = useRef<number | null>(null);
+
+  // Accept/reject state
+  const [pendingAccept, setPendingAccept] = useState<DeliveryWithOrder | null>(null);
+  const [acceptTimer, setAcceptTimer] = useState(60);
+  const acceptTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Photo proof state
+  const [photoBlob, setPhotoBlob] = useState<Blob | null>(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [requiresPhoto, setRequiresPhoto] = useState(false);
 
   const supabase = createClient();
 
@@ -157,14 +168,45 @@ export default function DriverPanel({ restaurantId, driverId, enableGps = true }
     };
   }, [driverId, enableGps, myDeliveries, supabase]);
 
-  async function claimDelivery(deliveryId: string) {
-    if (isAdminMode) return; // Admin can't claim
-    await supabase.from("deliveries").update({ driver_id: driverId! }).eq("id", deliveryId);
+  // Show accept/reject modal instead of direct claim
+  function showAcceptModal(delivery: DeliveryWithOrder) {
+    if (isAdminMode) return;
+    setPendingAccept(delivery);
+    setAcceptTimer(60);
+    if (acceptTimerRef.current) clearInterval(acceptTimerRef.current);
+    acceptTimerRef.current = setInterval(() => {
+      setAcceptTimer((prev) => {
+        if (prev <= 1) {
+          // Auto-reject on timeout
+          rejectDelivery();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  }
+
+  async function acceptDelivery() {
+    if (!pendingAccept || !driverId) return;
+    if (acceptTimerRef.current) clearInterval(acceptTimerRef.current);
+    await supabase.from("deliveries").update({
+      driver_id: driverId,
+      accepted_at: new Date().toISOString(),
+    }).eq("id", pendingAccept.id);
+    setPendingAccept(null);
     await loadDeliveries();
   }
 
+  function rejectDelivery() {
+    if (acceptTimerRef.current) clearInterval(acceptTimerRef.current);
+    setPendingAccept(null);
+  }
+
   async function pickupFromKitchen(deliveryId: string) {
-    await supabase.from("deliveries").update({ status: "preuzeta" }).eq("id", deliveryId);
+    await supabase.from("deliveries").update({
+      status: "preuzeta",
+      picked_up_at: new Date().toISOString(),
+    }).eq("id", deliveryId);
     await loadDeliveries();
   }
 
@@ -172,13 +214,53 @@ export default function DriverPanel({ restaurantId, driverId, enableGps = true }
     const flow = STATUS_FLOW[current];
     if (!flow) return;
 
-    await supabase.from("deliveries").update({ status: flow.next }).eq("id", deliveryId);
+    // If completing delivery, require photo first
+    if (flow.next === "dostavljena") {
+      if (!photoBlob) {
+        setRequiresPhoto(true);
+        return;
+      }
+      // Upload photo
+      setUploadingPhoto(true);
+      const fileName = `${deliveryId}-${Date.now()}.jpg`;
+      const { data: uploadData } = await supabase.storage
+        .from("delivery-photos")
+        .upload(fileName, photoBlob, { contentType: "image/jpeg" });
+
+      if (uploadData) {
+        const { data: urlData } = supabase.storage.from("delivery-photos").getPublicUrl(fileName);
+        await supabase.from("delivery_photos").insert({
+          delivery_id: deliveryId,
+          photo_url: urlData.publicUrl,
+        });
+      }
+      setUploadingPhoto(false);
+    }
+
+    await supabase.from("deliveries").update({
+      status: flow.next,
+      ...(flow.next === "dostavljena" ? { delivered_at: new Date().toISOString() } : {}),
+    }).eq("id", deliveryId);
 
     if (flow.next === "dostavljena") {
       const delivery = myDeliveries.find((d) => d.id === deliveryId);
       if (delivery) {
         await supabase.from("orders").update({ status: "recepcija" }).eq("id", delivery.order_id);
+
+        // Record earnings
+        const earningsAmount = Number(delivery.order?.total ?? 0) * 0.15; // 15% of order
+        if (driverId) {
+          await supabase.from("driver_earnings").insert({
+            driver_id: driverId,
+            order_id: delivery.order_id,
+            delivery_id: deliveryId,
+            amount: Math.round(earningsAmount),
+          });
+        }
+
         setCompletedOrder({ orderId: delivery.order_id, total: Number(delivery.order?.total ?? 0) });
+        setPhotoBlob(null);
+        setRequiresPhoto(false);
       }
     }
 
@@ -202,6 +284,46 @@ export default function DriverPanel({ restaurantId, driverId, enableGps = true }
       {isAdminMode && (
         <div className="mx-4 mt-4 rounded-lg bg-yellow-900/30 border border-yellow-700 px-4 py-2 text-sm text-yellow-300">
           Admin pregled dostava — GPS praćenje nije aktivno
+        </div>
+      )}
+
+      {/* Accept/Reject modal */}
+      {pendingAccept && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+          <div className="w-full max-w-sm rounded-2xl bg-gray-800 p-6 text-center">
+            <div className="text-4xl mb-3">🛵</div>
+            <h2 className="text-xl font-bold">Nova dostava!</h2>
+            <div className="mt-3 flex items-start gap-2 text-left">
+              <MapPin size={18} className="mt-0.5 text-orange-400 shrink-0" />
+              <span className="font-semibold">{pendingAccept.address}</span>
+            </div>
+            <div className="mt-2 text-sm text-gray-400">
+              {pendingAccept.order?.order_items?.length ?? 0} stavki — {Number(pendingAccept.order?.total ?? 0).toLocaleString("sr-RS")} RSD
+            </div>
+
+            {/* Timer */}
+            <div className="mt-4 mb-4">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border-4 border-orange-500 text-2xl font-bold text-orange-400">
+                {acceptTimer}
+              </div>
+              <p className="mt-1 text-xs text-gray-500">sekundi za odgovor</p>
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                onClick={rejectDelivery}
+                className="flex-1 rounded-xl border border-gray-600 py-3 font-semibold text-gray-300 hover:bg-gray-700"
+              >
+                Odbij
+              </button>
+              <button
+                onClick={acceptDelivery}
+                className="flex-1 rounded-xl bg-green-600 py-3 font-bold text-white hover:bg-green-700"
+              >
+                Prihvati
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
@@ -266,18 +388,39 @@ export default function DriverPanel({ restaurantId, driverId, enableGps = true }
                 {Number(activeDelivery.order?.total ?? 0).toLocaleString("sr-RS")} RSD
               </div>
             </div>
+            {/* Photo proof required before completing delivery */}
+            {activeDelivery.status === "na_putu" && (
+              <div className="mb-3">
+                {requiresPhoto && !photoBlob && (
+                  <p className="mb-2 text-sm text-red-400 font-semibold">
+                    Morate slikati dokaz pre zavrsetka dostave!
+                  </p>
+                )}
+                <DeliveryPhoto
+                  onPhotoTaken={(blob) => { setPhotoBlob(blob); setRequiresPhoto(false); }}
+                />
+              </div>
+            )}
+
             {STATUS_FLOW[activeDelivery.status] && (
               <button
                 onClick={() => advanceStatus(activeDelivery.id, activeDelivery.status)}
+                disabled={uploadingPhoto}
                 className={`flex w-full items-center justify-center gap-3 rounded-xl py-4 text-lg font-bold text-white ${
                   BUTTON_COLORS[activeDelivery.status]
-                }`}
+                } disabled:opacity-50`}
               >
-                {(() => {
-                  const Icon = STATUS_FLOW[activeDelivery.status].icon;
-                  return <Icon size={24} />;
-                })()}
-                {STATUS_FLOW[activeDelivery.status].label}
+                {uploadingPhoto ? (
+                  "Slanje slike..."
+                ) : (
+                  <>
+                    {(() => {
+                      const Icon = STATUS_FLOW[activeDelivery.status].icon;
+                      return <Icon size={24} />;
+                    })()}
+                    {STATUS_FLOW[activeDelivery.status].label}
+                  </>
+                )}
               </button>
             )}
           </div>
@@ -303,7 +446,7 @@ export default function DriverPanel({ restaurantId, driverId, enableGps = true }
                 </div>
                 {!isAdminMode && (
                   <button
-                    onClick={() => claimDelivery(d.id)}
+                    onClick={() => showAcceptModal(d)}
                     className="flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 py-3 font-bold text-white hover:bg-orange-600"
                   >
                     <Truck size={20} />

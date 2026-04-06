@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useToast } from "@/components/toast";
-import { LogOut } from "lucide-react";
+import { LogOut, Truck, DollarSign } from "lucide-react";
 import { subscribeToPush, registerServiceWorker } from "@/lib/notifications";
 import DriverPanel from "@/components/station/driver-panel";
+import DriverEarnings from "@/components/delivery/driver-earnings";
 
 export default function DriverPage() {
   const [driverPhone, setDriverPhone] = useState("");
@@ -15,6 +16,7 @@ export default function DriverPage() {
   const [restaurantId, setRestaurantId] = useState<string | null>(null);
   const [loggedIn, setLoggedIn] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<"deliveries" | "earnings">("deliveries");
   const { showToast } = useToast();
 
   const supabase = createClient();
@@ -138,8 +140,32 @@ export default function DriverPage() {
           <LogOut size={20} />
         </button>
       </header>
-      {restaurantId && driverId && (
+
+      {/* Tab bar */}
+      <div className="flex border-b border-gray-700">
+        <button
+          onClick={() => setActiveTab("deliveries")}
+          className={`flex-1 flex items-center justify-center gap-2 py-3 text-sm font-semibold ${
+            activeTab === "deliveries" ? "border-b-2 border-orange-500 text-white" : "text-gray-500"
+          }`}
+        >
+          <Truck size={16} /> Dostave
+        </button>
+        <button
+          onClick={() => setActiveTab("earnings")}
+          className={`flex-1 flex items-center justify-center gap-2 py-3 text-sm font-semibold ${
+            activeTab === "earnings" ? "border-b-2 border-orange-500 text-white" : "text-gray-500"
+          }`}
+        >
+          <DollarSign size={16} /> Zarada
+        </button>
+      </div>
+
+      {activeTab === "deliveries" && restaurantId && driverId && (
         <DriverPanel restaurantId={restaurantId} driverId={driverId} enableGps={true} />
+      )}
+      {activeTab === "earnings" && driverId && (
+        <DriverEarnings driverId={driverId} />
       )}
     </div>
   );
