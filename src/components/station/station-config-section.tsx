@@ -22,11 +22,7 @@ export default function StationConfigSection({ value, onChange }: StationConfigS
   }
 
   return (
-    <section className="rounded-xl border border-border bg-white p-6">
-      <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
-        <Monitor size={20} />
-        Raspored stanica (monitora)
-      </h2>
+    <div>
       <p className="mb-4 text-sm text-muted">
         Koliko monitora/ekrana koristite? Sistem prilagođava prikaze prema vašem izboru.
       </p>
@@ -96,15 +92,6 @@ export default function StationConfigSection({ value, onChange }: StationConfigS
         ))}
       </div>
 
-      {/* Quick link hint */}
-      {value.mode < 4 && (
-        <div className="mt-4 rounded-lg bg-blue-50 border border-blue-200 px-4 py-3 text-sm text-blue-700">
-          Nakon čuvanja, otvorite <strong>/station/1</strong>
-          {value.stations.length > 1 && <>, <strong>/station/2</strong></>}
-          {value.stations.length > 2 && <>, <strong>/station/3</strong></>}
-          {" "}na odgovarajućim monitorima. Linkovi su dostupni i u navigaciji.
-        </div>
-      )}
-    </section>
+    </div>
   );
 }

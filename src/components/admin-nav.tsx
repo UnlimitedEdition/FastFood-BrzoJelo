@@ -109,14 +109,12 @@ export function AdminNav() {
   const hasModule = (key: ModuleKey | null) => key === null || enabledModules.includes(key);
 
   // Build dynamic primary nav based on station config
+  // Station config always applies regardless of multi_station module
   const primaryNav = (() => {
     if (!stationConfig || stationConfig.mode === 4) {
       return DEFAULT_PRIMARY_NAV.filter((item) => hasModule(item.module));
     }
-    // For modes 1-3, show station links instead (only if multi_station enabled)
-    if (!hasModule("multi_station")) {
-      return DEFAULT_PRIMARY_NAV.filter((item) => hasModule(item.module));
-    }
+    // For modes 1-3, show station links instead of individual pages
     return stationConfig.stations.map((station, idx) => ({
       href: `/station/${idx + 1}`,
       label: station.label,
