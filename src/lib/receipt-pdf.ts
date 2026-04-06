@@ -1,5 +1,11 @@
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
+// Dynamic import - loaded only when generating PDF
+async function getJsPDF() {
+  const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+    import("jspdf"),
+    import("jspdf-autotable"),
+  ]);
+  return { jsPDF, autoTable };
+}
 
 interface ReceiptData {
   restaurant: {
@@ -46,7 +52,8 @@ const STATUS_LABELS: Record<string, string> = {
   otkazana: "Otkazana",
 };
 
-export function generateReceiptPDF(data: ReceiptData): jsPDF {
+export async function generateReceiptPDF(data: ReceiptData) {
+  const { jsPDF, autoTable } = await getJsPDF();
   // 80mm receipt-style format
   const doc = new jsPDF({ unit: "mm", format: [80, 200] });
   const w = 80;
@@ -199,12 +206,12 @@ export function generateReceiptPDF(data: ReceiptData): jsPDF {
   return doc;
 }
 
-export function downloadReceipt(data: ReceiptData) {
-  const doc = generateReceiptPDF(data);
+export async function downloadReceipt(data: ReceiptData) {
+  const doc = await generateReceiptPDF(data);
   doc.save(`racun-${data.order.id.slice(0, 8)}.pdf`);
 }
 
-export function getReceiptBlobURL(data: ReceiptData): string {
-  const doc = generateReceiptPDF(data);
+export async function getReceiptBlobURL(data: ReceiptData): Promise<string> {
+  const doc = await generateReceiptPDF(data);
   return doc.output("bloburl").toString();
 }

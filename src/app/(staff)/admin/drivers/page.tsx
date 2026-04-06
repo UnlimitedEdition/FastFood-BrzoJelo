@@ -48,11 +48,11 @@ function DriversContent() {
 
     const { data } = await supabase
       .from("drivers")
-      .select("*")
+      .select("id, restaurant_id, name, phone, active, avg_rating, total_deliveries, earnings_per_delivery")
       .eq("restaurant_id", restaurant.id)
       .order("name");
 
-    if (data) setDrivers(data);
+    if (data) setDrivers(data as unknown as Driver[]);
     setLoading(false);
   }
 

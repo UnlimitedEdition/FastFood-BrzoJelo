@@ -1,12 +1,13 @@
-import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
-
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+import { getAuthenticatedAdmin, getServiceClient } from "@/lib/api-auth";
 
 export async function GET() {
+  const user = await getAuthenticatedAdmin();
+  if (!user) {
+    return NextResponse.json({ error: "Neovlascen pristup" }, { status: 401 });
+  }
+
+  const supabaseAdmin = getServiceClient();
   const { data } = await supabaseAdmin
     .from("audit_log")
     .select("*")

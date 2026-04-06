@@ -142,13 +142,18 @@ export default function DriverPanel({ restaurantId, driverId, enableGps = true }
     };
   }, [driverId, restaurantId, loadDeliveries, supabase]);
 
-  // GPS tracking - only when enabled and in driver mode
+  // GPS tracking - throttled to max once per 15 seconds
+  const lastGpsUpdateRef = useRef<number>(0);
   useEffect(() => {
     if (!driverId || !enableGps) return;
     if (!("geolocation" in navigator)) return;
 
     geoWatchRef.current = navigator.geolocation.watchPosition(
       async (pos) => {
+        const now = Date.now();
+        if (now - lastGpsUpdateRef.current < 15000) return; // Throttle: 15s min between updates
+        lastGpsUpdateRef.current = now;
+
         const active = myDeliveries.find((d) => d.status === "na_putu");
         if (active) {
           await supabase
@@ -158,7 +163,7 @@ export default function DriverPanel({ restaurantId, driverId, enableGps = true }
         }
       },
       () => {},
-      { enableHighAccuracy: true, maximumAge: 10000 }
+      { enableHighAccuracy: true, maximumAge: 15000 }
     );
 
     return () => {

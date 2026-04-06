@@ -1,13 +1,20 @@
-import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
-
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+import { getAuthenticatedAdmin, isSystemAdmin, getServiceClient } from "@/lib/api-auth";
 
 export async function POST(req: NextRequest) {
+  // Auth check: must be a system admin
+  const user = await getAuthenticatedAdmin();
+  if (!user) {
+    return NextResponse.json({ error: "Neovlascen pristup" }, { status: 401 });
+  }
+
+  const isSysAdmin = await isSystemAdmin(user.id);
+  if (!isSysAdmin) {
+    return NextResponse.json({ error: "Samo system admin moze kreirati restorane" }, { status: 403 });
+  }
+
   try {
+    const supabaseAdmin = getServiceClient();
     const { name, slug, address, phone, owner_email } = await req.json();
 
     if (!name?.trim() || !slug?.trim() || !owner_email?.trim()) {
@@ -28,14 +35,12 @@ export async function POST(req: NextRequest) {
     // Create or find user
     let userId: string;
 
-    // Try to find existing user by email
     const { data: users } = await supabaseAdmin.auth.admin.listUsers();
     const existingUser = users?.users?.find((u) => u.email === owner_email.trim());
 
     if (existingUser) {
       userId = existingUser.id;
     } else {
-      // Create new user with random password (owner will reset via email)
       const tempPassword = crypto.randomUUID().slice(0, 16) + "Aa1!";
       const { data: newUser, error: authError } = await supabaseAdmin.auth.admin.createUser({
         email: owner_email.trim(),
@@ -44,7 +49,7 @@ export async function POST(req: NextRequest) {
       });
 
       if (authError || !newUser?.user) {
-        return NextResponse.json({ error: `Greska pri kreiranju korisnika: ${authError?.message}` }, { status: 500 });
+        return NextResponse.json({ error: "Greska pri kreiranju korisnika" }, { status: 500 });
       }
       userId = newUser.user.id;
     }
@@ -60,12 +65,11 @@ export async function POST(req: NextRequest) {
     });
 
     if (restError) {
-      return NextResponse.json({ error: `Greska: ${restError.message}` }, { status: 500 });
+      return NextResponse.json({ error: "Greska pri kreiranju restorana" }, { status: 500 });
     }
 
     return NextResponse.json({ success: true });
-  } catch (err) {
-    console.error("Create restaurant error:", err);
+  } catch {
     return NextResponse.json({ error: "Serverska greska" }, { status: 500 });
   }
 }

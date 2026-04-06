@@ -1,10 +1,7 @@
-import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
+import { getServiceClient } from "@/lib/api-auth";
 
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+const supabaseAdmin = getServiceClient();
 
 function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const R = 6371;
@@ -24,6 +21,20 @@ export async function POST(req: NextRequest) {
     // --- Basic validation ---
     if (!restaurant_slug || !items || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json({ error: "Nedostaju podaci za narudzbinu" }, { status: 400 });
+    }
+
+    // --- Input length limits ---
+    if (items.length > 50) {
+      return NextResponse.json({ error: "Maksimalno 50 stavki po narudzbini" }, { status: 400 });
+    }
+    if (notes && typeof notes === "string" && notes.length > 500) {
+      return NextResponse.json({ error: "Napomena ne sme biti duza od 500 karaktera" }, { status: 400 });
+    }
+    if (address && typeof address === "string" && address.length > 200) {
+      return NextResponse.json({ error: "Adresa ne sme biti duza od 200 karaktera" }, { status: 400 });
+    }
+    if (customer_phone && typeof customer_phone === "string" && customer_phone.length > 20) {
+      return NextResponse.json({ error: "Neispravan broj telefona" }, { status: 400 });
     }
 
     // --- Get restaurant ---

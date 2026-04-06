@@ -52,7 +52,7 @@ export default function OrdersPanel({ restaurantId, restaurantName }: OrdersPane
       .channel(`orders-list-${restaurantId}`)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "orders" },
+        { event: "INSERT", schema: "public", table: "orders", filter: `restaurant_id=eq.${restaurantId}` },
         () => {
           playNotificationSound();
           loadOrders();
@@ -60,7 +60,7 @@ export default function OrdersPanel({ restaurantId, restaurantName }: OrdersPane
       )
       .on(
         "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "orders" },
+        { event: "UPDATE", schema: "public", table: "orders", filter: `restaurant_id=eq.${restaurantId}` },
         () => loadOrders()
       )
       .subscribe();

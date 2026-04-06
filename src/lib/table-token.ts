@@ -1,4 +1,7 @@
-const SECRET = process.env.NEXT_PUBLIC_TABLE_SECRET || "brzojelo-default-secret-change-me";
+const SECRET = process.env.TABLE_TOKEN_SECRET || process.env.NEXT_PUBLIC_TABLE_SECRET || (() => {
+  console.warn("TABLE_TOKEN_SECRET is not set! Using fallback - DO NOT use in production.");
+  return "brzojelo-dev-only-secret";
+})();
 
 async function hmacSign(message: string): Promise<string> {
   const encoder = new TextEncoder();

@@ -1,5 +1,11 @@
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
+// Dynamic imports - jsPDF is ~200KB, only load when PDF is exported
+async function getJsPDF() {
+  const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+    import("jspdf"),
+    import("jspdf-autotable"),
+  ]);
+  return { jsPDF, autoTable };
+}
 
 // Serbian Latin → ASCII transliteration (jsPDF helvetica doesn't support č,ć,š,ž,đ)
 function lat(text: string): string {
@@ -39,7 +45,8 @@ function fillDailyGaps(data: PDFReportOptions["dailyData"], periodDays: number):
   return result;
 }
 
-export function exportAnalyticsPDF(opts: PDFReportOptions) {
+export async function exportAnalyticsPDF(opts: PDFReportOptions) {
+  const { jsPDF, autoTable } = await getJsPDF();
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
   const pageW = doc.internal.pageSize.getWidth();
   let y = 15;
@@ -194,7 +201,7 @@ export function exportAnalyticsPDF(opts: PDFReportOptions) {
   doc.save(`${opts.restaurant.replace(/\s+/g, "-")}_${opts.period}_izvestaj.pdf`);
 }
 
-export function exportOrdersPDF(
+export async function exportOrdersPDF(
   restaurant: string,
   orders: {
     id: string;
@@ -206,6 +213,7 @@ export function exportOrdersPDF(
     phone: string;
   }[]
 ) {
+  const { jsPDF, autoTable } = await getJsPDF();
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
 
   doc.setFontSize(18);

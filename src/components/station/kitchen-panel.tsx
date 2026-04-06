@@ -45,7 +45,8 @@ export default function KitchenPanel({ restaurantId }: KitchenPanelProps) {
       .select("*, order_items(*, menu_item:menu_items(*))")
       .eq("restaurant_id", restaurantId)
       .in("status", ["nova", "priprema", "gotova"])
-      .order("created_at", { ascending: true });
+      .order("created_at", { ascending: true })
+      .limit(100);
 
     if (data) setOrders(data as unknown as OrderWithItems[]);
     setLoading(false);
@@ -54,28 +55,16 @@ export default function KitchenPanel({ restaurantId }: KitchenPanelProps) {
   useEffect(() => {
     loadOrders();
 
+    // Single channel for both data refresh and sound notifications
     const channel = supabase
-      .channel(`kitchen-orders-${restaurantId}`)
+      .channel(`kitchen-${restaurantId}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "orders" },
-        () => loadOrders()
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [restaurantId]);
-
-  useEffect(() => {
-    const channel = supabase
-      .channel(`kitchen-sound-${restaurantId}`)
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "orders" },
-        () => playNotificationSound()
+        { event: "*", schema: "public", table: "orders", filter: `restaurant_id=eq.${restaurantId}` },
+        (payload) => {
+          if (payload.eventType === "INSERT") playNotificationSound();
+          loadOrders();
+        }
       )
       .subscribe();
 

@@ -77,52 +77,30 @@ export default function TrackOrderPage() {
 
     setOrder(data as unknown as OrderWithItems);
 
-    // Load restaurant coords for map
-    const { data: restaurant } = await supabase
-      .from("restaurants")
-      .select("lat, lng")
-      .eq("id", data.restaurant_id)
-      .single();
-    if (restaurant?.lat && restaurant?.lng) {
-      setRestaurantCoords({ lat: restaurant.lat, lng: restaurant.lng });
+    // Parallel queries for restaurant info, modules, history, delivery
+    const [restaurantRes, advModRes, histRes, deliveryRes] = await Promise.all([
+      supabase.from("restaurants").select("lat, lng").eq("id", data.restaurant_id).single(),
+      supabase.from("restaurant_modules").select("enabled")
+        .eq("restaurant_id", data.restaurant_id).eq("module_key", "delivery_advanced").eq("enabled", true).maybeSingle(),
+      supabase.from("order_status_history").select("id, status, created_at")
+        .eq("order_id", orderId).order("created_at", { ascending: true }),
+      data.type === "dostava"
+        ? supabase.from("deliveries").select("id, status, driver_id, lat, lng, address").eq("order_id", orderId).single()
+        : Promise.resolve({ data: null }),
+    ]);
+
+    if (restaurantRes.data?.lat && restaurantRes.data?.lng) {
+      setRestaurantCoords({ lat: restaurantRes.data.lat, lng: restaurantRes.data.lng });
     }
+    setHasAdvancedDelivery(!!advModRes.data);
+    if (histRes.data) setHistory(histRes.data);
 
-    // Check if delivery_advanced module is enabled
-    const { data: advMod } = await supabase
-      .from("restaurant_modules")
-      .select("enabled")
-      .eq("restaurant_id", data.restaurant_id)
-      .eq("module_key", "delivery_advanced")
-      .eq("enabled", true)
-      .maybeSingle();
-    setHasAdvancedDelivery(!!advMod);
-
-    // Load status history
-    const { data: hist } = await supabase
-      .from("order_status_history")
-      .select("id, status, created_at")
-      .eq("order_id", orderId)
-      .order("created_at", { ascending: true });
-    if (hist) setHistory(hist);
-
-    // Load delivery info
-    if (data.type === "dostava") {
-      const { data: del } = await supabase
-        .from("deliveries")
-        .select("id, status, driver_id, lat, lng, address")
-        .eq("order_id", orderId)
-        .single();
-      if (del) setDelivery(del as DeliveryInfo);
-
+    if (deliveryRes.data) {
+      setDelivery(deliveryRes.data as DeliveryInfo);
       // Check if already rated
-      if (del) {
-        const { data: rating } = await supabase
-          .from("delivery_ratings")
-          .select("id")
-          .eq("delivery_id", del.id)
-          .maybeSingle();
-        if (rating) setHasRated(true);
-      }
+      const { data: rating } = await supabase
+        .from("delivery_ratings").select("id").eq("delivery_id", deliveryRes.data.id).maybeSingle();
+      if (rating) setHasRated(true);
     }
 
     setLoading(false);
@@ -140,7 +118,7 @@ export default function TrackOrderPage() {
       )
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "deliveries" },
+        { event: "*", schema: "public", table: "deliveries", filter: `order_id=eq.${orderId}` },
         () => { playNotificationSound(); loadOrder(); }
       )
       .on(

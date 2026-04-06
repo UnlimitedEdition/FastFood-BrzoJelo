@@ -26,7 +26,8 @@ export default function PickupPanel({ restaurantId, hideDriverHandoff = false }:
       .select("*, order_items(*, menu_item:menu_items(*))")
       .eq("restaurant_id", restaurantId)
       .in("status", ["gotova"])
-      .order("created_at", { ascending: true });
+      .order("created_at", { ascending: true })
+      .limit(50);
 
     if (data) setOrders(data as unknown as OrderWithItems[]);
     setLoading(false);
@@ -39,7 +40,7 @@ export default function PickupPanel({ restaurantId, hideDriverHandoff = false }:
       .channel(`pickup-orders-${restaurantId}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "orders" },
+        { event: "*", schema: "public", table: "orders", filter: `restaurant_id=eq.${restaurantId}` },
         (payload) => {
           if (
             payload.eventType === "UPDATE" &&

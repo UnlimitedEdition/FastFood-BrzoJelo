@@ -1,14 +1,19 @@
-import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyPin } from "@/lib/pin-hash";
+import { getServiceClient } from "@/lib/api-auth";
+import { checkRateLimit } from "@/lib/rate-limit";
 
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+const supabaseAdmin = getServiceClient();
 
 export async function POST(req: NextRequest) {
   try {
+    // Rate limiting
+    const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
+    const { allowed } = checkRateLimit(`driver-login:${clientIp}`);
+    if (!allowed) {
+      return NextResponse.json({ error: "Previše pokušaja. Sačekajte 15 minuta." }, { status: 429 });
+    }
+
     const { phone, pin } = await req.json();
 
     if (!phone?.trim() || !pin?.trim()) {

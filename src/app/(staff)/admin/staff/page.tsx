@@ -42,11 +42,11 @@ function StaffContent() {
 
     const { data } = await supabase
       .from("staff_pins")
-      .select("*")
+      .select("id, restaurant_id, role, name, active, created_at")
       .eq("restaurant_id", restaurant.id)
       .order("role, name");
 
-    if (data) setStaff(data);
+    if (data) setStaff(data as unknown as StaffPin[]);
     setLoading(false);
   }
 
