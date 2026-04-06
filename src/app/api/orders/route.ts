@@ -1,0 +1,175 @@
+import { createClient } from "@supabase/supabase-js";
+import { NextRequest, NextResponse } from "next/server";
+
+const supabaseAdmin = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+);
+
+function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLng = ((lng2 - lng1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { restaurant_slug, items, table_number, type, customer_phone, notes, address, customer_lat, customer_lng } = body;
+
+    // --- Basic validation ---
+    if (!restaurant_slug || !items || !Array.isArray(items) || items.length === 0) {
+      return NextResponse.json({ error: "Nedostaju podaci za narudzbinu" }, { status: 400 });
+    }
+
+    // --- Get restaurant ---
+    const { data: restaurant, error: restError } = await supabaseAdmin
+      .from("restaurants")
+      .select("id, settings, lat, lng")
+      .eq("slug", restaurant_slug)
+      .single();
+
+    if (!restaurant || restError) {
+      return NextResponse.json({ error: "Restoran nije pronadjen" }, { status: 404 });
+    }
+
+    const settings = (restaurant.settings || {}) as Record<string, unknown>;
+
+    // --- Delivery validation ---
+    if (type === "dostava") {
+      if (!address?.trim()) {
+        return NextResponse.json({ error: "Adresa za dostavu je obavezna" }, { status: 400 });
+      }
+      if (!customer_phone?.trim()) {
+        return NextResponse.json({ error: "Telefon za dostavu je obavezan" }, { status: 400 });
+      }
+    }
+
+    // --- Fetch menu items and validate prices ---
+    const menuItemIds = items.map((i: { menu_item_id: string }) => i.menu_item_id);
+    const { data: menuItems, error: menuError } = await supabaseAdmin
+      .from("menu_items")
+      .select("id, price, available, name")
+      .eq("restaurant_id", restaurant.id)
+      .in("id", menuItemIds);
+
+    if (menuError || !menuItems) {
+      console.error("Menu items fetch error:", menuError);
+      return NextResponse.json({ error: "Greska pri proveri stavki menija" }, { status: 500 });
+    }
+
+    const priceMap = new Map(menuItems.map((mi) => [mi.id, mi]));
+
+    let serverTotal = 0;
+    const validatedItems: { menu_item_id: string; quantity: number; price: number; notes: string | null }[] = [];
+    const unavailable: string[] = [];
+
+    for (const item of items) {
+      const mi = priceMap.get(item.menu_item_id);
+      if (!mi) {
+        return NextResponse.json({ error: `Stavka ne postoji u meniju` }, { status: 400 });
+      }
+      if (!mi.available) {
+        unavailable.push(mi.name);
+      }
+      const price = Number(mi.price);
+      const qty = item.quantity || 1;
+      serverTotal += price * qty;
+      validatedItems.push({ menu_item_id: mi.id, quantity: qty, price, notes: item.notes || null });
+    }
+
+    if (unavailable.length > 0) {
+      return NextResponse.json({ error: `Nedostupne stavke: ${unavailable.join(", ")}` }, { status: 400 });
+    }
+
+    // --- Delivery zone checks ---
+    if (type === "dostava") {
+      const minOrder = Number(settings.minDeliveryOrder) || 0;
+      if (minOrder > 0 && serverTotal < minOrder) {
+        return NextResponse.json({ error: `Minimalna narudzbina za dostavu je ${minOrder} RSD` }, { status: 400 });
+      }
+
+      const radius = Number(settings.deliveryRadius) || 0;
+      if (radius > 0 && restaurant.lat && restaurant.lng && customer_lat && customer_lng) {
+        const dist = haversineKm(restaurant.lat, restaurant.lng, Number(customer_lat), Number(customer_lng));
+        if (dist > radius) {
+          return NextResponse.json({ error: `Van zone dostave (${radius} km). Udaljenost: ${dist.toFixed(1)} km` }, { status: 400 });
+        }
+      }
+    }
+
+    // --- Create order ---
+    const { data: order, error: orderError } = await supabaseAdmin
+      .from("orders")
+      .insert({
+        restaurant_id: restaurant.id,
+        table_number: table_number || null,
+        status: "nova",
+        total: serverTotal,
+        type: type || "na_mestu",
+        customer_phone: customer_phone || null,
+        notes: notes || null,
+      })
+      .select("id")
+      .single();
+
+    if (orderError || !order) {
+      console.error("Order insert error:", orderError);
+      return NextResponse.json({ error: `Greska pri kreiranju narudzbine: ${orderError?.message || "unknown"}` }, { status: 500 });
+    }
+
+    // --- Insert order items ---
+    const { error: itemsError } = await supabaseAdmin.from("order_items").insert(
+      validatedItems.map((vi) => ({ order_id: order.id, ...vi }))
+    );
+    if (itemsError) {
+      console.error("Order items insert error:", itemsError);
+    }
+
+    // --- Create delivery record ---
+    if (type === "dostava" && address?.trim()) {
+      const { error: delError } = await supabaseAdmin.from("deliveries").insert({
+        order_id: order.id,
+        address: address.trim(),
+        status: "ceka",
+      });
+      if (delError) {
+        console.error("Delivery insert error:", delError);
+      }
+    }
+
+    // --- Upsert customer for loyalty ---
+    if (customer_phone?.trim()) {
+      await supabaseAdmin.from("customers").upsert(
+        { phone: customer_phone.trim(), restaurant_id: restaurant.id, points: 0 },
+        { onConflict: "phone,restaurant_id", ignoreDuplicates: true }
+      ).then(({ error }) => { if (error) console.error("Customer upsert error:", error); });
+    }
+
+    // --- Audit log (non-blocking — NEVER crashes order) ---
+    try {
+      const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+        || req.headers.get("x-real-ip") || "unknown";
+      supabaseAdmin.from("audit_log").insert({
+        action: "order_created",
+        entity_type: "order",
+        entity_id: order.id,
+        ip_address: ip,
+        user_agent: req.headers.get("user-agent") || "unknown",
+        restaurant_id: restaurant.id,
+        metadata: { type, total: serverTotal, items_count: validatedItems.length },
+      }).then(({ error }) => { if (error) console.error("Audit log error:", error); });
+    } catch {
+      // Audit log failure must NEVER block an order
+    }
+
+    return NextResponse.json({ order_id: order.id, total: serverTotal });
+  } catch (err) {
+    console.error("Order creation error:", err);
+    return NextResponse.json({ error: "Serverska greska. Pokusajte ponovo." }, { status: 500 });
+  }
+}

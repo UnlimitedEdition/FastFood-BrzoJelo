@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-brand: #e63946;
+  --color-brand-dark: #c1121f;
+  --color-surface: #ffffff;
+  --color-muted: #6b7280;
+  --color-border: #e5e7eb;
+}
+
+body {
+  background: #fafafa;
+  color: #1a1a1a;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* Dark mode */
+.dark body,
+html.dark body {
+  background: #111111;
+  color: #e5e5e5;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+/* Dark overrides for common patterns */
+.dark .bg-white { background-color: #1e1e1e !important; }
+.dark .bg-gray-50 { background-color: #161616 !important; }
+.dark .bg-gray-100 { background-color: #1e1e1e !important; }
+.dark .border-border { border-color: #333 !important; }
+.dark .border-gray-200 { border-color: #333 !important; }
+.dark .text-muted { color: #999 !important; }
+.dark .text-gray-700 { color: #ccc !important; }
+.dark .text-gray-800 { color: #ddd !important; }
+.dark .hover\:bg-gray-50:hover { background-color: #252525 !important; }
+.dark .hover\:bg-gray-100:hover { background-color: #252525 !important; }
+.dark .divide-border > * + * { border-color: #333 !important; }
+.dark .bg-gradient-to-b { background: linear-gradient(to bottom, #1a1008, #111111) !important; }
+
+/* Dark mode inputs */
+.dark input, .dark textarea, .dark select {
+  background-color: #1e1e1e !important;
+  border-color: #444 !important;
+  color: #e5e5e5 !important;
+}
+.dark input::placeholder, .dark textarea::placeholder {
+  color: #666 !important;
+}
+
+/* Dark mode for nav */
+.dark .border-b.border-border.bg-white {
+  background-color: #1a1a1a !important;
+  border-color: #333 !important;
+}

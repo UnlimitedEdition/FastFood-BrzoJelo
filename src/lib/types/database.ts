@@ -1,0 +1,291 @@
+export type OrderStatus = "nova" | "priprema" | "gotova" | "recepcija" | "otkazana";
+export type OrderType = "na_mestu" | "za_poneti" | "dostava";
+export type LoyaltyType = "earned" | "redeemed";
+export type DeliveryStatus = "ceka" | "preuzeta" | "na_putu" | "dostavljena";
+export type PromoChannel = "sms" | "viber";
+export type StaffRole = "kitchen" | "reception";
+
+export type Database = {
+  public: {
+    Tables: {
+      restaurants: {
+        Row: Restaurant;
+        Insert: Omit<Restaurant, "id" | "created_at"> & { id?: string; created_at?: string };
+        Update: Partial<Restaurant>;
+        Relationships: [];
+      };
+      categories: {
+        Row: Category;
+        Insert: Omit<Category, "id"> & { id?: string };
+        Update: Partial<Category>;
+        Relationships: [];
+      };
+      menu_items: {
+        Row: MenuItem;
+        Insert: Omit<MenuItem, "id"> & { id?: string };
+        Update: Partial<MenuItem>;
+        Relationships: [];
+      };
+      orders: {
+        Row: Order;
+        Insert: Omit<Order, "id" | "created_at"> & {
+          id?: string;
+          created_at?: string;
+          table_number?: number | null;
+          status?: OrderStatus;
+          customer_phone?: string | null;
+          customer_id?: string | null;
+          notes?: string | null;
+        };
+        Update: Partial<Order>;
+        Relationships: [];
+      };
+      order_items: {
+        Row: OrderItem;
+        Insert: Omit<OrderItem, "id"> & { id?: string; notes?: string | null };
+        Update: Partial<OrderItem>;
+        Relationships: [];
+      };
+      ingredients: {
+        Row: Ingredient;
+        Insert: Omit<Ingredient, "id"> & { id?: string };
+        Update: Partial<Ingredient>;
+        Relationships: [];
+      };
+      item_ingredients: {
+        Row: ItemIngredient;
+        Insert: ItemIngredient;
+        Update: Partial<ItemIngredient>;
+        Relationships: [];
+      };
+      customers: {
+        Row: Customer;
+        Insert: Omit<Customer, "id" | "created_at"> & { id?: string; created_at?: string };
+        Update: Partial<Customer>;
+        Relationships: [];
+      };
+      loyalty_events: {
+        Row: LoyaltyEvent;
+        Insert: Omit<LoyaltyEvent, "id" | "created_at"> & { id?: string; created_at?: string };
+        Update: Partial<LoyaltyEvent>;
+        Relationships: [];
+      };
+      drivers: {
+        Row: Driver;
+        Insert: Omit<Driver, "id"> & { id?: string };
+        Update: Partial<Driver>;
+        Relationships: [];
+      };
+      deliveries: {
+        Row: Delivery;
+        Insert: Omit<Delivery, "id" | "created_at"> & {
+          id?: string;
+          created_at?: string;
+          driver_id?: string | null;
+          status?: DeliveryStatus;
+          lat?: number | null;
+          lng?: number | null;
+        };
+        Update: Partial<Delivery>;
+        Relationships: [];
+      };
+      promo_campaigns: {
+        Row: PromoCampaign;
+        Insert: Omit<PromoCampaign, "id" | "created_at"> & {
+          id?: string;
+          created_at?: string;
+          sent_at?: string | null;
+        };
+        Update: Partial<PromoCampaign>;
+        Relationships: [];
+      };
+      staff_pins: {
+        Row: StaffPin;
+        Insert: Omit<StaffPin, "id" | "created_at"> & { id?: string; created_at?: string };
+        Update: Partial<StaffPin>;
+        Relationships: [];
+      };
+      order_status_history: {
+        Row: OrderStatusHistory;
+        Insert: Omit<OrderStatusHistory, "id" | "created_at"> & { id?: string; created_at?: string; changed_by?: string | null };
+        Update: Partial<OrderStatusHistory>;
+        Relationships: [];
+      };
+      push_subscriptions: {
+        Row: PushSubscription;
+        Insert: Omit<PushSubscription, "id" | "created_at"> & {
+          id?: string;
+          created_at?: string;
+          driver_id?: string | null;
+          order_id?: string | null;
+        };
+        Update: Partial<PushSubscription>;
+        Relationships: [];
+      };
+    };
+    Views: Record<string, never>;
+    Functions: Record<string, never>;
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
+  };
+};
+
+export interface Restaurant {
+  id: string;
+  name: string;
+  slug: string;
+  address: string;
+  phone: string;
+  logo_url: string | null;
+  settings: Record<string, unknown>;
+  owner_id: string;
+  lat: number | null;
+  lng: number | null;
+  geofence_radius: number;
+  created_at: string;
+}
+
+export interface Category {
+  id: string;
+  restaurant_id: string;
+  name: string;
+  sort_order: number;
+}
+
+export interface MenuItem {
+  id: string;
+  category_id: string;
+  restaurant_id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  image_url: string | null;
+  available: boolean;
+  sort_order: number;
+}
+
+export interface Order {
+  id: string;
+  restaurant_id: string;
+  table_number: number | null;
+  status: OrderStatus;
+  total: number;
+  type: OrderType;
+  customer_phone: string | null;
+  customer_id: string | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface OrderItem {
+  id: string;
+  order_id: string;
+  menu_item_id: string;
+  quantity: number;
+  price: number;
+  notes: string | null;
+}
+
+export interface Ingredient {
+  id: string;
+  restaurant_id: string;
+  name: string;
+  unit: string;
+  quantity: number;
+  min_threshold: number;
+}
+
+export interface ItemIngredient {
+  menu_item_id: string;
+  ingredient_id: string;
+  quantity_used: number;
+}
+
+export interface Customer {
+  id: string;
+  phone: string;
+  name: string | null;
+  points: number;
+  restaurant_id: string;
+  created_at: string;
+}
+
+export interface LoyaltyEvent {
+  id: string;
+  customer_id: string;
+  order_id: string | null;
+  points: number;
+  type: LoyaltyType;
+  created_at: string;
+}
+
+export interface Driver {
+  id: string;
+  restaurant_id: string;
+  name: string;
+  phone: string;
+  pin: string;
+  active: boolean;
+}
+
+export interface Delivery {
+  id: string;
+  order_id: string;
+  driver_id: string | null;
+  status: DeliveryStatus;
+  address: string;
+  lat: number | null;
+  lng: number | null;
+  created_at: string;
+}
+
+export interface PromoCampaign {
+  id: string;
+  restaurant_id: string;
+  message: string;
+  channel: PromoChannel;
+  target_segment: string;
+  sent_at: string | null;
+  created_at: string;
+}
+
+export type PushRole = "kitchen" | "driver" | "orders" | "customer";
+
+export interface StaffPin {
+  id: string;
+  restaurant_id: string;
+  role: StaffRole;
+  name: string;
+  pin_hash: string;
+  active: boolean;
+  created_at: string;
+}
+
+export interface OrderStatusHistory {
+  id: string;
+  order_id: string;
+  status: string;
+  changed_by: string | null;
+  created_at: string;
+}
+
+export interface SystemAdmin {
+  id: string;
+  user_id: string;
+  name: string;
+  created_at: string;
+}
+
+export interface PushSubscription {
+  id: string;
+  endpoint: string;
+  keys_p256dh: string;
+  keys_auth: string;
+  role: PushRole;
+  restaurant_id: string;
+  driver_id: string | null;
+  order_id: string | null;
+  active: boolean;
+  created_at: string;
+}
