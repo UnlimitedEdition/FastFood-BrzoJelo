@@ -37,7 +37,7 @@ const MORE_NAV = [
   { href: "/admin/analytics", label: "Analitika", icon: BarChart3, module: "analytics" as ModuleKey },
   { href: "/admin/inventory", label: "Zalihe", icon: Package, module: "inventory" as ModuleKey },
   { href: "/admin/drivers", label: "Dostavljači", icon: Truck, module: "delivery_basic" as ModuleKey },
-  { href: "/admin/staff", label: "Osoblje", icon: Users, module: "staff_management" as ModuleKey },
+  { href: "/admin/staff", label: "Osoblje", icon: Users, module: null },
   { href: "/admin/marketing", label: "Marketing", icon: Megaphone, module: "marketing" as ModuleKey },
   { href: "/admin/audit", label: "Audit Log", icon: Shield, module: "staff_management" as ModuleKey },
   { href: "/admin/settings", label: "Podešavanja", icon: Settings, module: null },

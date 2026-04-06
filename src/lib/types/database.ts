@@ -7,7 +7,10 @@ export type ModuleKey =
   | "inventory"
   | "loyalty"
   | "multi_station"
-  | "staff_management";
+  | "staff_management"
+  | "menu_details"
+  | "menu_variants"
+  | "menu_addons";
 
 export interface RestaurantModule {
   id: string;
@@ -27,6 +30,9 @@ export const ALL_MODULES: { key: ModuleKey; label: string; description: string }
   { key: "loyalty", label: "Loyalty program", description: "Poeni, nagrade za musterije" },
   { key: "multi_station", label: "Visestruke stanice", description: "Konfiguracija 1-4 monitora" },
   { key: "staff_management", label: "Osoblje & Audit", description: "PIN sistem, audit log, pracenje aktivnosti" },
+  { key: "menu_details", label: "Detalji menija", description: "Alergeni, dijeta oznake, kalorije, vreme pripreme, zacinjenost, bedzevi" },
+  { key: "menu_variants", label: "Velicine / varijante", description: "S/M/L opcije sa razlicitim cenama za stavke" },
+  { key: "menu_addons", label: "Dodaci / prilozi", description: "Ekstra sir, pomfrit, sosevi — sa cenama po dodatku" },
 ];
 
 // Station configuration types
@@ -199,6 +205,40 @@ export interface Category {
   sort_order: number;
 }
 
+export const ALLERGEN_LIST = [
+  { key: "gluten", label: "Gluten", emoji: "🌾" },
+  { key: "dairy", label: "Mlečni proizvodi", emoji: "🥛" },
+  { key: "eggs", label: "Jaja", emoji: "🥚" },
+  { key: "nuts", label: "Orašasti plodovi", emoji: "🥜" },
+  { key: "peanuts", label: "Kikiriki", emoji: "🫘" },
+  { key: "soy", label: "Soja", emoji: "🫛" },
+  { key: "fish", label: "Riba", emoji: "🐟" },
+  { key: "shellfish", label: "Školjke", emoji: "🦐" },
+  { key: "sesame", label: "Susam", emoji: "⚪" },
+  { key: "mustard", label: "Senf", emoji: "🟡" },
+  { key: "celery", label: "Celer", emoji: "🥬" },
+  { key: "sulfites", label: "Sulfiti", emoji: "🍷" },
+] as const;
+
+export const DIETARY_TAGS = [
+  { key: "vegan", label: "Vegan", emoji: "🌱" },
+  { key: "vegetarian", label: "Vegetarijansko", emoji: "🥗" },
+  { key: "gluten_free", label: "Bez glutena", emoji: "🚫🌾" },
+  { key: "dairy_free", label: "Bez mleka", emoji: "🚫🥛" },
+  { key: "keto", label: "Keto", emoji: "🥑" },
+  { key: "halal", label: "Halal", emoji: "☪️" },
+  { key: "organic", label: "Organsko", emoji: "🌿" },
+] as const;
+
+export const BADGE_OPTIONS = [
+  { key: "new", label: "Novo", color: "bg-green-100 text-green-700" },
+  { key: "popular", label: "Popularno", color: "bg-orange-100 text-orange-700" },
+  { key: "chef_special", label: "Preporuka kuvara", color: "bg-purple-100 text-purple-700" },
+  { key: "seasonal", label: "Sezonsko", color: "bg-blue-100 text-blue-700" },
+  { key: "limited", label: "Ograničeno", color: "bg-red-100 text-red-700" },
+  { key: "spicy", label: "Ljuto", color: "bg-red-100 text-red-700" },
+] as const;
+
 export interface MenuItem {
   id: string;
   category_id: string;
@@ -207,6 +247,29 @@ export interface MenuItem {
   description: string | null;
   price: number;
   image_url: string | null;
+  available: boolean;
+  sort_order: number;
+  allergens: string[];
+  dietary_tags: string[];
+  calories: number | null;
+  prep_time: number | null;
+  spice_level: number;
+  badges: string[];
+}
+
+export interface MenuItemVariant {
+  id: string;
+  menu_item_id: string;
+  name: string;
+  price: number;
+  sort_order: number;
+}
+
+export interface MenuItemAddon {
+  id: string;
+  restaurant_id: string;
+  name: string;
+  price: number;
   available: boolean;
   sort_order: number;
 }
