@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Tell Tailwind v4 to use .dark class (not @media) for dark: variant */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --color-brand: #e63946;
   --color-brand-dark: #c1121f;
