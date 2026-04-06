@@ -9,9 +9,14 @@
 }
 
 body {
-  background: #fafafa;
+  background: #f3f4f6;
   color: #1a1a1a;
   font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* Light mode cards get subtle shadow for depth */
+.border-border {
+  border-color: #e0e0e0;
 }
 
 /* ============================================

@@ -7,7 +7,6 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { createClient } from "@/lib/supabase/client";
 import {
   UtensilsCrossed,
-  QrCode,
   BarChart3,
   Package,
   Megaphone,
@@ -34,7 +33,6 @@ const DEFAULT_PRIMARY_NAV = [
 
 const MORE_NAV = [
   { href: "/admin/menu", label: "Uredi meni", icon: UtensilsCrossed, module: null },
-  { href: "/admin/qr", label: "QR Kodovi", icon: QrCode, module: null },
   { href: "/admin/analytics", label: "Analitika", icon: BarChart3, module: "analytics" as ModuleKey },
   { href: "/admin/inventory", label: "Zalihe", icon: Package, module: "inventory" as ModuleKey },
   { href: "/admin/drivers", label: "Dostavljači", icon: Truck, module: "delivery_basic" as ModuleKey },
@@ -128,7 +126,7 @@ export function AdminNav() {
   const isMoreActive = filteredMoreNav.some((item) => pathname.startsWith(item.href));
 
   return (
-    <nav className="border-b border-border dark:border-gray-700 bg-white dark:bg-[#1a1a1a]">
+    <nav className="border-b border-border dark:border-gray-700 bg-white dark:bg-[#1a1a1a] shadow-sm dark:shadow-none">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2">
         <Link href="/admin/menu" className="text-lg font-bold text-brand shrink-0">
           🍔 BrzoJelo

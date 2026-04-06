@@ -194,7 +194,7 @@ export default function OrdersPanel({ restaurantId, restaurantName }: OrdersPane
       </div>
 
       {/* Orders table */}
-      <div className="overflow-hidden rounded-xl border border-border bg-white">
+      <div className="overflow-hidden rounded-xl border border-border dark:border-gray-700 bg-white dark:bg-[#1e1e1e] shadow-sm dark:shadow-none">
         <table className="w-full">
           <thead className="border-b border-border bg-gray-50 text-left text-sm text-muted">
             <tr>

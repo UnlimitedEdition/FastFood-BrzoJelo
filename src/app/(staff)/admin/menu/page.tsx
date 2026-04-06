@@ -274,7 +274,7 @@ export default function AdminMenuPage() {
           </div>
           <div className="space-y-2">
             {(cat.menu_items as MenuItem[]).map((item) => (
-              <div key={item.id} className={`flex items-center justify-between rounded-lg border border-border bg-white p-3 ${!item.available ? "opacity-50" : ""}`}>
+              <div key={item.id} className={`flex items-center justify-between rounded-lg border border-border dark:border-gray-700 bg-white dark:bg-[#1e1e1e] shadow-sm dark:shadow-none p-3 ${!item.available ? "opacity-50" : ""}`}>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-medium">{item.name}</span>

@@ -105,7 +105,7 @@ export function MenuItemCard({ item, showDetails = false, showVariants = false, 
   const hasBadges = item.badges?.length > 0;
 
   return (
-    <div className="rounded-xl border border-border bg-white overflow-hidden dark:bg-[#1e1e1e] dark:border-gray-700 transition hover:shadow-md">
+    <div className="rounded-xl border border-border bg-white overflow-hidden shadow-sm dark:bg-[#1e1e1e] dark:border-gray-700 transition hover:shadow-lg">
       {/* Badges */}
       {hasBadges && (
         <div className="flex gap-1 px-3 pt-2">

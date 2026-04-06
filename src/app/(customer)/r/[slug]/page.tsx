@@ -145,7 +145,7 @@ export default function RestaurantMenuPage() {
   return (
     <div className="mx-auto max-w-6xl pb-24">
       {/* Header */}
-      <header className="sticky top-0 z-10 border-b border-border bg-white/95 px-4 py-4 backdrop-blur dark:bg-[#1a1a1a]/95 lg:px-8">
+      <header className="sticky top-0 z-10 border-b border-border bg-white/95 px-4 py-4 backdrop-blur shadow-sm dark:bg-[#1a1a1a]/95 dark:shadow-none lg:px-8">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold sm:text-2xl">{restaurantName}</h1>

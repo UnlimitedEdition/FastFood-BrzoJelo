@@ -44,11 +44,11 @@ function Section({
 }) {
   const isOpen = openSection === id;
   return (
-    <div className="rounded-xl border border-border bg-white overflow-hidden">
+    <div className="rounded-xl border border-border bg-white dark:bg-[#1e1e1e] dark:border-gray-700 overflow-hidden shadow-sm dark:shadow-none">
       <button
         type="button"
         onClick={() => onToggle(id)}
-        className="flex w-full items-center justify-between px-6 py-4 text-left hover:bg-gray-50 transition"
+        className="flex w-full items-center justify-between px-6 py-4 text-left hover:bg-gray-50 dark:hover:bg-[#252525] transition"
       >
         <div className="flex items-center gap-3">
           <Icon size={20} className="text-brand" />
@@ -60,7 +60,7 @@ function Section({
         />
       </button>
       {isOpen && (
-        <div className="border-t border-border px-6 py-5">
+        <div className="border-t border-border dark:border-gray-700 px-6 py-5">
           {children}
         </div>
       )}
