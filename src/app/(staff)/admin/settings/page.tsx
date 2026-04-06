@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useToast } from "@/components/toast";
 import type { Restaurant } from "@/lib/types/database";
-import { Save, MapPin, Clock, Truck } from "lucide-react";
+import { Save, Clock, Truck } from "lucide-react";
+import LocationPicker from "@/components/location-picker";
 import type { StationConfig } from "@/lib/types/database";
 import { getStationConfig, STATION_PRESETS } from "@/lib/station-presets";
 import StationConfigSection from "@/components/station/station-config-section";
@@ -220,57 +221,27 @@ export default function SettingsPage() {
 
         {/* Location & Geofence */}
         <section className="rounded-xl border border-border bg-white p-6">
-          <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
-            <MapPin size={20} />
-            Lokacija i geofence
-          </h2>
-          <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="mb-1 block text-sm font-medium">Latitude</label>
-                <input
-                  type="text"
-                  value={lat}
-                  onChange={(e) => setLat(e.target.value)}
-                  placeholder="44.8176"
-                  className="w-full rounded-lg border border-border px-4 py-2"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium">Longitude</label>
-                <input
-                  type="text"
-                  value={lng}
-                  onChange={(e) => setLng(e.target.value)}
-                  placeholder="20.4569"
-                  className="w-full rounded-lg border border-border px-4 py-2"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium">
-                Geofence radijus (m) — za prepoznavanje "u lokalu"
-              </label>
-              <input
-                type="number"
-                value={geofenceRadius}
-                onChange={(e) => setGeofenceRadius(parseInt(e.target.value) || 50)}
-                min={10}
-                max={500}
-                className="w-full rounded-lg border border-border px-4 py-2"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium">Broj stolova</label>
-              <input
-                type="number"
-                value={tableCount}
-                onChange={(e) => setTableCount(parseInt(e.target.value) || 1)}
-                min={1}
-                max={200}
-                className="w-full rounded-lg border border-border px-4 py-2"
-              />
-            </div>
+          <h2 className="mb-4 text-lg font-semibold">Lokacija restorana</h2>
+          <LocationPicker
+            lat={lat ? parseFloat(lat) : null}
+            lng={lng ? parseFloat(lng) : null}
+            radius={geofenceRadius}
+            onLocationChange={(newLat, newLng) => {
+              setLat(newLat.toString());
+              setLng(newLng.toString());
+            }}
+            onRadiusChange={setGeofenceRadius}
+          />
+          <div className="mt-4">
+            <label className="mb-1 block text-sm font-medium">Broj stolova</label>
+            <input
+              type="number"
+              value={tableCount}
+              onChange={(e) => setTableCount(parseInt(e.target.value) || 1)}
+              min={1}
+              max={200}
+              className="w-full rounded-lg border border-border px-4 py-2"
+            />
           </div>
         </section>
 
