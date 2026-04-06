@@ -14,18 +14,47 @@ body {
   font-family: system-ui, -apple-system, sans-serif;
 }
 
-/* Dark mode — base only, components use Tailwind dark: classes */
+/* ============================================
+   DARK MODE
+   Using :where() for zero specificity so that
+   Tailwind dark: classes ALWAYS win if present.
+   ============================================ */
+
+html.dark { color-scheme: dark; }
+
 .dark body,
 html.dark body {
   background: #111111;
   color: #e5e5e5;
 }
 
-html.dark {
-  color-scheme: dark;
-}
+/* Backgrounds — :where() = zero specificity, Tailwind dark: wins */
+:where(.dark) .bg-white { background-color: #1e1e1e; }
+:where(.dark) .bg-gray-50 { background-color: #161616; }
+:where(.dark) .bg-gray-100 { background-color: #1a1a1a; }
 
-/* Dark inputs — global since every form uses these */
+/* Borders */
+:where(.dark) .border-border { border-color: #333; }
+:where(.dark) .border-gray-200 { border-color: #333; }
+:where(.dark) .border-gray-300 { border-color: #444; }
+
+/* Text */
+:where(.dark) .text-muted { color: #999; }
+:where(.dark) .text-gray-700 { color: #ccc; }
+:where(.dark) .text-gray-800 { color: #ddd; }
+:where(.dark) .text-gray-600 { color: #aaa; }
+:where(.dark) .text-gray-500 { color: #888; }
+:where(.dark) .text-gray-400 { color: #777; }
+:where(.dark) .text-gray-900 { color: #eee; }
+
+/* Hover states */
+:where(.dark) .hover\:bg-gray-50:hover { background-color: #252525; }
+:where(.dark) .hover\:bg-gray-100:hover { background-color: #252525; }
+
+/* Dividers */
+:where(.dark) .divide-border > * + * { border-color: #333; }
+
+/* Inputs — slightly higher specificity needed for browser defaults */
 html.dark input,
 html.dark textarea,
 html.dark select {
@@ -38,7 +67,51 @@ html.dark textarea::placeholder {
   color: #666;
 }
 
-/* Dark scrollbar */
+/* Badges — colored backgrounds get subtle dark variants */
+:where(.dark) .bg-green-100 { background-color: rgba(34,197,94,0.15); }
+:where(.dark) .bg-green-50 { background-color: rgba(34,197,94,0.1); }
+:where(.dark) .bg-blue-100 { background-color: rgba(59,130,246,0.15); }
+:where(.dark) .bg-blue-50 { background-color: rgba(59,130,246,0.1); }
+:where(.dark) .bg-orange-100 { background-color: rgba(249,115,22,0.15); }
+:where(.dark) .bg-orange-50 { background-color: rgba(249,115,22,0.1); }
+:where(.dark) .bg-red-100 { background-color: rgba(239,68,68,0.15); }
+:where(.dark) .bg-red-50 { background-color: rgba(239,68,68,0.1); }
+:where(.dark) .bg-purple-100 { background-color: rgba(168,85,247,0.15); }
+:where(.dark) .bg-yellow-50 { background-color: rgba(234,179,8,0.1); }
+:where(.dark) .bg-yellow-100 { background-color: rgba(234,179,8,0.15); }
+
+/* Badge text in dark */
+:where(.dark) .text-green-700 { color: #6ee7b7; }
+:where(.dark) .text-green-800 { color: #86efac; }
+:where(.dark) .text-blue-700 { color: #93c5fd; }
+:where(.dark) .text-blue-800 { color: #bfdbfe; }
+:where(.dark) .text-orange-700 { color: #fdba74; }
+:where(.dark) .text-orange-800 { color: #fed7aa; }
+:where(.dark) .text-red-700 { color: #fca5a5; }
+:where(.dark) .text-red-600 { color: #fca5a5; }
+:where(.dark) .text-purple-700 { color: #d8b4fe; }
+:where(.dark) .text-yellow-700 { color: #fde68a; }
+:where(.dark) .text-yellow-800 { color: #fef3c7; }
+
+/* Tables */
+:where(.dark) table thead { background-color: #1a1a1a; }
+:where(.dark) table thead th { color: #999; }
+:where(.dark) table tbody tr:hover { background-color: #252525; }
+
+/* Modals backdrop */
+:where(.dark) .bg-black\/50 { background-color: rgba(0,0,0,0.75); }
+
+/* Scrollbar */
 html.dark ::-webkit-scrollbar { width: 8px; }
 html.dark ::-webkit-scrollbar-track { background: #1a1a1a; }
 html.dark ::-webkit-scrollbar-thumb { background: #444; border-radius: 4px; }
+
+/* Border colored variants */
+:where(.dark) .border-green-300 { border-color: rgba(34,197,94,0.4); }
+:where(.dark) .border-green-200 { border-color: rgba(34,197,94,0.3); }
+:where(.dark) .border-blue-200 { border-color: rgba(59,130,246,0.3); }
+:where(.dark) .border-blue-300 { border-color: rgba(59,130,246,0.4); }
+:where(.dark) .border-orange-200 { border-color: rgba(249,115,22,0.3); }
+:where(.dark) .border-orange-300 { border-color: rgba(249,115,22,0.4); }
+:where(.dark) .border-red-200 { border-color: rgba(239,68,68,0.3); }
+:where(.dark) .border-yellow-200 { border-color: rgba(234,179,8,0.3); }
