@@ -1,0 +1,6 @@
+ALTER TABLE order_items ADD COLUMN IF NOT EXISTS variant_id UUID REFERENCES menu_item_variants(id);
+ALTER TABLE order_items ADD COLUMN IF NOT EXISTS addon_ids UUID[] DEFAULT '{}';
+ALTER TABLE order_items ADD COLUMN IF NOT EXISTS variant_name TEXT;
+ALTER TABLE order_items ADD COLUMN IF NOT EXISTS addon_names TEXT[] DEFAULT '{}';
+ALTER TABLE order_items ADD COLUMN IF NOT EXISTS base_price NUMERIC(10,2);
+ALTER TABLE order_items ADD COLUMN IF NOT EXISTS addons_price NUMERIC(10,2) DEFAULT 0;

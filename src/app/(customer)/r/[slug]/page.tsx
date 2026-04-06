@@ -32,6 +32,8 @@ export default function RestaurantMenuPage() {
   const [validTable, setValidTable] = useState(true);
   const [activeOrders, setActiveOrders] = useState<{ orderId: string; total: number }[]>([]);
   const [showDetails, setShowDetails] = useState(false);
+  const [showVariants, setShowVariants] = useState(false);
+  const [showAddons, setShowAddons] = useState(false);
 
   // Geofence state
   const [locationStatus, setLocationStatus] = useState<LocationStatus>("checking");
@@ -83,15 +85,20 @@ export default function RestaurantMenuPage() {
       const settings = restaurant.settings as Record<string, unknown>;
       setTableCount((settings?.tableCount as number) || 20);
 
-      // Check if menu_details module is enabled
-      const { data: detailsMod } = await supabase
+      // Check which menu modules are enabled
+      const { data: menuMods } = await supabase
         .from("restaurant_modules")
-        .select("enabled")
+        .select("module_key")
         .eq("restaurant_id", restaurant.id)
-        .eq("module_key", "menu_details")
         .eq("enabled", true)
-        .maybeSingle();
-      setShowDetails(!!detailsMod);
+        .in("module_key", ["menu_details", "menu_variants", "menu_addons"]);
+
+      if (menuMods) {
+        const keys = menuMods.map((m) => m.module_key);
+        setShowDetails(keys.includes("menu_details"));
+        setShowVariants(keys.includes("menu_variants"));
+        setShowAddons(keys.includes("menu_addons"));
+      }
 
       const { data: cats } = await supabase
         .from("categories")
@@ -212,7 +219,7 @@ export default function RestaurantMenuPage() {
             <h2 className="mb-4 text-lg font-semibold sm:text-xl">{cat.name}</h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {cat.menu_items.map((item) => (
-                <MenuItemCard key={item.id} item={item} showDetails={showDetails} />
+                <MenuItemCard key={item.id} item={item} showDetails={showDetails} showVariants={showVariants} showAddons={showAddons} />
               ))}
             </div>
           </section>

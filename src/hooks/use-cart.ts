@@ -9,15 +9,46 @@ export interface CartItem {
   menuItem: MenuItem;
   quantity: number;
   notes: string;
+  // Variant support
+  selectedVariantId: string | null;
+  selectedVariantName: string | null;
+  selectedVariantPrice: number; // 0 = use menuItem.price
+  // Addon support
+  selectedAddonIds: string[];
+  selectedAddonNames: string[];
+  selectedAddonsPrice: number;
+}
+
+// Unique key for cart item: same item with different variant/addons = different cart entry
+function cartItemKey(menuItemId: string, variantId: string | null, addonIds: string[]): string {
+  return `${menuItemId}|${variantId || ""}|${[...addonIds].sort().join(",")}`;
+}
+
+function getItemKey(item: CartItem): string {
+  return cartItemKey(item.menuItem.id, item.selectedVariantId, item.selectedAddonIds);
+}
+
+function getItemPrice(item: CartItem): number {
+  const base = item.selectedVariantPrice > 0 ? item.selectedVariantPrice : Number(item.menuItem.price);
+  return base + item.selectedAddonsPrice;
+}
+
+export interface AddItemOptions {
+  variantId?: string | null;
+  variantName?: string | null;
+  variantPrice?: number;
+  addonIds?: string[];
+  addonNames?: string[];
+  addonsPrice?: number;
 }
 
 interface CartState {
   items: CartItem[];
   restaurantId: string | null;
-  addItem: (item: MenuItem) => void;
-  removeItem: (menuItemId: string) => void;
-  updateQuantity: (menuItemId: string, quantity: number) => void;
-  updateNotes: (menuItemId: string, notes: string) => void;
+  addItem: (item: MenuItem, opts?: AddItemOptions) => void;
+  removeItem: (key: string) => void;
+  updateQuantity: (key: string, quantity: number) => void;
+  updateNotes: (key: string, notes: string) => void;
   clearCart: () => void;
   total: () => number;
   itemCount: () => number;
@@ -29,46 +60,61 @@ const useCartStore = create<CartState>()(
       items: [],
       restaurantId: null,
 
-      addItem: (menuItem: MenuItem) => {
+      addItem: (menuItem: MenuItem, opts?: AddItemOptions) => {
         const { items } = get();
-        const existing = items.find((i) => i.menuItem.id === menuItem.id);
+        const variantId = opts?.variantId || null;
+        const addonIds = opts?.addonIds || [];
+        const key = cartItemKey(menuItem.id, variantId, addonIds);
+
+        const existing = items.find((i) => getItemKey(i) === key);
         if (existing) {
           set({
             items: items.map((i) =>
-              i.menuItem.id === menuItem.id
-                ? { ...i, quantity: i.quantity + 1 }
-                : i
+              getItemKey(i) === key ? { ...i, quantity: i.quantity + 1 } : i
             ),
             restaurantId: menuItem.restaurant_id,
           });
         } else {
           set({
-            items: [...items, { menuItem, quantity: 1, notes: "" }],
+            items: [
+              ...items,
+              {
+                menuItem,
+                quantity: 1,
+                notes: "",
+                selectedVariantId: variantId,
+                selectedVariantName: opts?.variantName || null,
+                selectedVariantPrice: opts?.variantPrice || 0,
+                selectedAddonIds: addonIds,
+                selectedAddonNames: opts?.addonNames || [],
+                selectedAddonsPrice: opts?.addonsPrice || 0,
+              },
+            ],
             restaurantId: menuItem.restaurant_id,
           });
         }
       },
 
-      removeItem: (menuItemId: string) => {
-        set({ items: get().items.filter((i) => i.menuItem.id !== menuItemId) });
+      removeItem: (key: string) => {
+        set({ items: get().items.filter((i) => getItemKey(i) !== key) });
       },
 
-      updateQuantity: (menuItemId: string, quantity: number) => {
+      updateQuantity: (key: string, quantity: number) => {
         if (quantity <= 0) {
-          get().removeItem(menuItemId);
+          get().removeItem(key);
           return;
         }
         set({
           items: get().items.map((i) =>
-            i.menuItem.id === menuItemId ? { ...i, quantity } : i
+            getItemKey(i) === key ? { ...i, quantity } : i
           ),
         });
       },
 
-      updateNotes: (menuItemId: string, notes: string) => {
+      updateNotes: (key: string, notes: string) => {
         set({
           items: get().items.map((i) =>
-            i.menuItem.id === menuItemId ? { ...i, notes } : i
+            getItemKey(i) === key ? { ...i, notes } : i
           ),
         });
       },
@@ -76,10 +122,7 @@ const useCartStore = create<CartState>()(
       clearCart: () => set({ items: [], restaurantId: null }),
 
       total: () =>
-        get().items.reduce(
-          (sum, i) => sum + Number(i.menuItem.price) * i.quantity,
-          0
-        ),
+        get().items.reduce((sum, i) => sum + getItemPrice(i) * i.quantity, 0),
 
       itemCount: () =>
         get().items.reduce((sum, i) => sum + i.quantity, 0),
@@ -88,7 +131,10 @@ const useCartStore = create<CartState>()(
   )
 );
 
-// Hydration-safe hook — waits for client mount before reading persisted state
+// Export helpers
+export { getItemKey, getItemPrice };
+
+// Hydration-safe hook
 export function useCart() {
   const store = useCartStore();
   const [hydrated, setHydrated] = useState(false);

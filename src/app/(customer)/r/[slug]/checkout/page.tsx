@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useParams, useSearchParams, useRouter } from "next/navigation";
-import { useCart } from "@/hooks/use-cart";
+import { useCart, getItemPrice } from "@/hooks/use-cart";
 import { useToast } from "@/components/toast";
 import type { OrderType } from "@/lib/types/database";
 import { subscribeToPush, registerServiceWorker } from "@/lib/notifications";
@@ -101,6 +101,8 @@ export default function CheckoutPage() {
           menu_item_id: i.menuItem.id,
           quantity: i.quantity,
           notes: i.notes || null,
+          variant_id: i.selectedVariantId || null,
+          addon_ids: i.selectedAddonIds || [],
         })),
         table_number: tableNumber ? parseInt(tableNumber) : null,
         type: orderType,
@@ -183,20 +185,34 @@ export default function CheckoutPage() {
       <h1 className="mb-6 text-2xl font-bold">Vaša narudžbina</h1>
 
       <div className="mb-6 space-y-3">
-        {items.map((item) => (
-          <div
-            key={item.menuItem.id}
-            className="flex items-center justify-between rounded-lg border border-border bg-white p-3"
-          >
-            <div>
-              <span className="font-medium">{item.menuItem.name}</span>
-              <span className="ml-2 text-sm text-muted">x{item.quantity}</span>
+        {items.map((item, idx) => {
+          const unitPrice = getItemPrice(item);
+          return (
+            <div
+              key={`${item.menuItem.id}-${idx}`}
+              className="rounded-lg border border-border bg-white p-3 dark:bg-[#1e1e1e] dark:border-gray-700"
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="font-medium">{item.menuItem.name}</span>
+                  <span className="ml-2 text-sm text-muted">x{item.quantity}</span>
+                </div>
+                <span className="font-semibold">
+                  {(unitPrice * item.quantity).toFixed(0)} RSD
+                </span>
+              </div>
+              {item.selectedVariantName && (
+                <p className="text-xs text-brand mt-0.5">{item.selectedVariantName} — {Number(item.selectedVariantPrice).toFixed(0)} RSD</p>
+              )}
+              {item.selectedAddonNames.length > 0 && (
+                <p className="text-xs text-muted mt-0.5">+ {item.selectedAddonNames.join(", ")} (+{Number(item.selectedAddonsPrice).toFixed(0)} RSD)</p>
+              )}
+              {item.notes && (
+                <p className="text-xs text-muted italic mt-0.5">{item.notes}</p>
+              )}
             </div>
-            <span className="font-semibold">
-              {(Number(item.menuItem.price) * item.quantity).toFixed(0)} RSD
-            </span>
-          </div>
-        ))}
+          );
+        })}
         <div className="flex items-center justify-between border-t border-border pt-3 text-lg font-bold">
           <span>Ukupno</span>
           <span className="text-brand">{total().toFixed(0)} RSD</span>

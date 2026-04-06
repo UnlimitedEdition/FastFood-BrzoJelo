@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { createClient } from "@/lib/supabase/client";
 import {
   UtensilsCrossed,
@@ -165,6 +166,8 @@ export function AdminNav() {
               <span className="hidden sm:inline">Meni</span>
             </Link>
           )}
+
+          <ThemeToggle />
 
           {/* More dropdown */}
           <div className="relative" ref={menuRef}>

@@ -295,6 +295,12 @@ export interface OrderItem {
   quantity: number;
   price: number;
   notes: string | null;
+  variant_id: string | null;
+  addon_ids: string[];
+  variant_name: string | null;
+  addon_names: string[];
+  base_price: number | null;
+  addons_price: number;
 }
 
 export interface Ingredient {

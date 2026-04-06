@@ -76,7 +76,11 @@ export async function POST(req: NextRequest) {
     const priceMap = new Map(menuItems.map((mi) => [mi.id, mi]));
 
     let serverTotal = 0;
-    const validatedItems: { menu_item_id: string; quantity: number; price: number; notes: string | null }[] = [];
+    const validatedItems: {
+      menu_item_id: string; quantity: number; price: number; notes: string | null;
+      variant_id: string | null; addon_ids: string[]; variant_name: string | null;
+      addon_names: string[]; base_price: number; addons_price: number;
+    }[] = [];
     const unavailable: string[] = [];
 
     for (const item of items) {
@@ -87,10 +91,51 @@ export async function POST(req: NextRequest) {
       if (!mi.available) {
         unavailable.push(mi.name);
       }
-      const price = Number(mi.price);
+
+      let basePrice = Number(mi.price);
+      let variantName: string | null = null;
+      let addonsPrice = 0;
+      const addonNames: string[] = [];
+
+      // Validate variant
+      if (item.variant_id) {
+        const { data: variant } = await supabaseAdmin
+          .from("menu_item_variants")
+          .select("id, name, price")
+          .eq("id", item.variant_id)
+          .eq("menu_item_id", mi.id)
+          .single();
+        if (variant) {
+          basePrice = Number(variant.price);
+          variantName = variant.name;
+        }
+      }
+
+      // Validate addons
+      if (item.addon_ids && item.addon_ids.length > 0) {
+        const { data: addonData } = await supabaseAdmin
+          .from("menu_item_addons")
+          .select("id, name, price")
+          .in("id", item.addon_ids)
+          .eq("available", true);
+        if (addonData) {
+          for (const addon of addonData) {
+            addonsPrice += Number(addon.price);
+            addonNames.push(addon.name);
+          }
+        }
+      }
+
+      const totalItemPrice = basePrice + addonsPrice;
       const qty = item.quantity || 1;
-      serverTotal += price * qty;
-      validatedItems.push({ menu_item_id: mi.id, quantity: qty, price, notes: item.notes || null });
+      serverTotal += totalItemPrice * qty;
+
+      validatedItems.push({
+        menu_item_id: mi.id, quantity: qty, price: totalItemPrice, notes: item.notes || null,
+        variant_id: item.variant_id || null, addon_ids: item.addon_ids || [],
+        variant_name: variantName, addon_names: addonNames,
+        base_price: basePrice, addons_price: addonsPrice,
+      });
     }
 
     if (unavailable.length > 0) {
