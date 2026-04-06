@@ -36,7 +36,7 @@ export function CartBar({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="sticky top-0 flex items-center justify-between border-b border-border dark:border-gray-700 bg-white px-4 py-3 dark:bg-[#1e1e1e]">
-              <h3 className="text-lg font-bold">Vaša korpa ({count})</h3>
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white">Vaša korpa ({count})</h3>
               <button onClick={() => setOpen(false)} className="rounded-lg p-1 hover:bg-gray-100 dark:hover:bg-gray-700">
                 <X size={20} />
               </button>
@@ -52,7 +52,7 @@ export function CartBar({
                       <img src={item.menuItem.image_url} alt={item.menuItem.name} className="h-14 w-14 shrink-0 rounded-lg object-cover" />
                     )}
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-sm truncate">{item.menuItem.name}</p>
+                      <p className="font-medium text-sm truncate text-gray-900 dark:text-white">{item.menuItem.name}</p>
                       {/* Variant name */}
                       {item.selectedVariantName && (
                         <p className="text-xs text-brand font-medium">{item.selectedVariantName}</p>
@@ -72,7 +72,7 @@ export function CartBar({
                       <button onClick={() => updateQuantity(key, item.quantity - 1)} className="rounded-md border border-border dark:border-gray-600 p-1 hover:bg-gray-100 dark:hover:bg-gray-700">
                         <Minus size={14} />
                       </button>
-                      <span className="w-6 text-center text-sm font-semibold">{item.quantity}</span>
+                      <span className="w-6 text-center text-sm font-semibold text-gray-900 dark:text-white">{item.quantity}</span>
                       <button onClick={() => updateQuantity(key, item.quantity + 1)} className="rounded-md bg-brand p-1 text-white hover:bg-brand-dark">
                         <Plus size={14} />
                       </button>
@@ -87,7 +87,7 @@ export function CartBar({
 
             <div className="border-t border-border dark:border-gray-700 px-4 py-3">
               <div className="flex items-center justify-between mb-3">
-                <span className="font-semibold">Ukupno</span>
+                <span className="font-semibold text-gray-900 dark:text-white">Ukupno</span>
                 <span className="text-xl font-bold text-brand">{totalPrice.toFixed(0)} RSD</span>
               </div>
               <Link

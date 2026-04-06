@@ -143,7 +143,7 @@ export function AdminNav() {
                 className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
                   active
                     ? "bg-brand/10 text-brand"
-                    : "text-muted hover:bg-gray-100"
+                    : "text-muted hover:bg-gray-100 dark:hover:bg-gray-800"
                 }`}
               >
                 <item.icon size={16} />
@@ -157,7 +157,7 @@ export function AdminNav() {
             <Link
               href={`/r/${slug}`}
               target="_blank"
-              className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-muted transition hover:bg-gray-100"
+              className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-muted transition hover:bg-gray-100 dark:hover:bg-gray-800"
               title="Pregled menija"
             >
               <Eye size={16} />
@@ -193,7 +193,7 @@ export function AdminNav() {
                       className={`flex items-center gap-2.5 px-4 py-2.5 text-sm transition ${
                         active
                           ? "bg-brand/10 text-brand font-medium"
-                          : "text-gray-700 hover:bg-gray-50"
+                          : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
                       }`}
                     >
                       <item.icon size={16} />

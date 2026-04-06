@@ -148,7 +148,7 @@ export default function RestaurantMenuPage() {
       <header className="sticky top-0 z-10 border-b border-border bg-white/95 px-4 py-4 backdrop-blur shadow-sm dark:bg-[#1a1a1a]/95 dark:shadow-none lg:px-8">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-bold sm:text-2xl">{restaurantName}</h1>
+            <h1 className="text-xl font-bold sm:text-2xl text-gray-900 dark:text-white">{restaurantName}</h1>
             {/* Table info */}
             {tableNumber && validTable && (
               <p className="text-sm text-muted">Sto #{tableNumber}</p>

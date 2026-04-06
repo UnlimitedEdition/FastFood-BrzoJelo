@@ -243,7 +243,7 @@ export default function AdminMenuPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6">
-      <h1 className="mb-6 text-2xl font-bold">Upravljanje menijem</h1>
+      <h1 className="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Upravljanje menijem</h1>
 
       {/* Add category */}
       <div className="mb-8 flex gap-2">
@@ -262,7 +262,7 @@ export default function AdminMenuPage() {
           <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <GripVertical size={16} className="text-muted" />
-              <h2 className="text-lg font-semibold">{cat.name}</h2>
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{cat.name}</h2>
             </div>
             <div className="flex gap-2">
               <button onClick={() => openEditor({ category_id: cat.id, name: "", price: 0, available: true, sort_order: cat.menu_items.length, allergens: [], dietary_tags: [], badges: [], spice_level: 0 })}
@@ -277,7 +277,7 @@ export default function AdminMenuPage() {
               <div key={item.id} className={`flex items-center justify-between rounded-lg border border-border dark:border-gray-700 bg-white dark:bg-[#1e1e1e] shadow-sm dark:shadow-none p-3 ${!item.available ? "opacity-50" : ""}`}>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-medium">{item.name}</span>
+                    <span className="font-medium text-gray-900 dark:text-white">{item.name}</span>
                     <span className="text-brand font-semibold">{Number(item.price).toFixed(0)} RSD</span>
                     {item.badges?.map((b) => { const opt = BADGE_OPTIONS.find((x) => x.key === b); return opt ? <span key={b} className={`rounded-full px-2 py-0.5 text-xs font-semibold ${opt.color}`}>{opt.label}</span> : null; })}
                   </div>

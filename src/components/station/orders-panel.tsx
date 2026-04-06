@@ -114,7 +114,7 @@ export default function OrdersPanel({ restaurantId, restaurantName }: OrdersPane
   return (
     <div className="mx-auto max-w-5xl px-4 py-6">
       <div className="mb-6 flex items-center justify-between">
-        <h2 className="text-2xl font-bold">Sve narudžbine</h2>
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Sve narudžbine</h2>
         <NotificationPrompt role="orders" restaurantId={restaurantId} />
       </div>
 
@@ -196,7 +196,7 @@ export default function OrdersPanel({ restaurantId, restaurantName }: OrdersPane
       {/* Orders table */}
       <div className="overflow-hidden rounded-xl border border-border dark:border-gray-700 bg-white dark:bg-[#1e1e1e] shadow-sm dark:shadow-none">
         <table className="w-full">
-          <thead className="border-b border-border bg-gray-50 text-left text-sm text-muted">
+          <thead className="border-b border-border dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-left text-sm text-muted">
             <tr>
               <th className="px-4 py-3">ID</th>
               <th className="px-4 py-3">Vreme</th>

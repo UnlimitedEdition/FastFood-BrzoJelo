@@ -52,7 +52,7 @@ function Section({
       >
         <div className="flex items-center gap-3">
           <Icon size={20} className="text-brand" />
-          <h2 className="text-lg font-semibold">{title}</h2>
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{title}</h2>
         </div>
         <ChevronDown
           size={20}
@@ -211,7 +211,7 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6">
-      <h1 className="mb-6 text-2xl font-bold">Podešavanja restorana</h1>
+      <h1 className="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Podešavanja restorana</h1>
 
       <div className="space-y-3">
 

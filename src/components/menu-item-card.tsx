@@ -126,7 +126,7 @@ export function MenuItemCard({ item, showDetails = false, showVariants = false, 
         <div className="flex flex-1 flex-col justify-between min-w-0">
           <div>
             <div className="flex items-start justify-between gap-2">
-              <h3 className="font-semibold text-base sm:text-lg">{item.name}</h3>
+              <h3 className="font-semibold text-base sm:text-lg text-gray-900 dark:text-white">{item.name}</h3>
               {open ? <ChevronUp size={16} className="shrink-0 text-muted mt-0.5" /> : <ChevronDown size={16} className="shrink-0 text-muted mt-0.5" />}
             </div>
             {!open && item.description && (
@@ -153,7 +153,7 @@ export function MenuItemCard({ item, showDetails = false, showVariants = false, 
                 ) : (
                   <div className="flex items-center gap-2">
                     <button onClick={() => updateQuantity(simpleKey, simpleQty - 1)} className="rounded-lg border border-border dark:border-gray-600 p-1.5 hover:bg-gray-100 dark:hover:bg-gray-700"><Minus size={14} /></button>
-                    <span className="w-6 text-center font-semibold">{simpleQty}</span>
+                    <span className="w-6 text-center font-semibold text-gray-900 dark:text-white">{simpleQty}</span>
                     <button onClick={() => addItem(item)} className="rounded-lg bg-brand p-1.5 text-white hover:bg-brand-dark"><Plus size={14} /></button>
                   </div>
                 )}
@@ -170,7 +170,7 @@ export function MenuItemCard({ item, showDetails = false, showVariants = false, 
       {/* Expanded */}
       {open && (
         <div className="border-t border-border dark:border-gray-700 px-3 pb-3 pt-2 bg-gray-50 dark:bg-[#161616]">
-          {item.description && <p className="text-sm text-muted mb-3">{item.description}</p>}
+          {item.description && <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">{item.description}</p>}
           {item.image_url && <img src={item.image_url} alt={item.name} className="w-full h-48 sm:h-64 rounded-lg object-cover mb-3" />}
 
           {/* Details (allergens, dietary, etc.) */}
@@ -204,7 +204,7 @@ export function MenuItemCard({ item, showDetails = false, showVariants = false, 
           {/* Variant selection */}
           {variants.length > 0 && (
             <div className="mb-3">
-              <p className="text-sm font-semibold mb-2">Izaberite veličinu:</p>
+              <p className="text-sm font-semibold mb-2 text-gray-900 dark:text-white">Izaberite veličinu:</p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {variants.map((v) => (
                   <button
@@ -217,8 +217,8 @@ export function MenuItemCard({ item, showDetails = false, showVariants = false, 
                         : "border-border dark:border-gray-600 hover:border-gray-300"
                     }`}
                   >
-                    <div>{v.name}</div>
-                    <div className="font-bold">{Number(v.price).toFixed(0)} RSD</div>
+                    <div className="text-gray-900 dark:text-white">{v.name}</div>
+                    <div className="font-bold text-gray-900 dark:text-white">{Number(v.price).toFixed(0)} RSD</div>
                   </button>
                 ))}
               </div>
@@ -228,7 +228,7 @@ export function MenuItemCard({ item, showDetails = false, showVariants = false, 
           {/* Addon selection */}
           {addons.length > 0 && (
             <div className="mb-3">
-              <p className="text-sm font-semibold mb-2">Dodaci:</p>
+              <p className="text-sm font-semibold mb-2 text-gray-900 dark:text-white">Dodaci:</p>
               <div className="space-y-1.5">
                 {addons.map((a) => (
                   <label
@@ -247,7 +247,7 @@ export function MenuItemCard({ item, showDetails = false, showVariants = false, 
                         onChange={() => toggleAddon(a.id)}
                         className="h-4 w-4 rounded accent-brand"
                       />
-                      <span className="text-sm">{a.name}</span>
+                      <span className="text-sm text-gray-900 dark:text-white">{a.name}</span>
                     </div>
                     <span className="text-sm font-semibold text-brand">+{Number(a.price).toFixed(0)} RSD</span>
                   </label>

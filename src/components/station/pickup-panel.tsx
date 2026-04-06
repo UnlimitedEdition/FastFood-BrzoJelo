@@ -83,7 +83,7 @@ export default function PickupPanel({ restaurantId, hideDriverHandoff = false }:
     <div className="mx-auto max-w-3xl px-4 py-6">
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold">Preuzimanje narudžbina</h2>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Preuzimanje narudžbina</h2>
           <p className="mt-1 text-sm text-muted">Narudžbine spremne za predaju mušteriji</p>
         </div>
         <div className="flex items-center gap-2 rounded-full bg-green-100 px-4 py-2 text-green-700">

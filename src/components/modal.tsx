@@ -39,7 +39,7 @@ export default function Modal({ open, onClose, title, maxWidth = "max-w-lg", chi
       >
         {title && (
           <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border dark:border-gray-700 bg-white dark:bg-[#1e1e1e] px-6 py-4 rounded-t-2xl">
-            <h3 className="text-lg font-bold">{title}</h3>
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white">{title}</h3>
             <button onClick={onClose} className="rounded-lg p-1 hover:bg-gray-100 dark:hover:bg-gray-700">
               <X size={20} />
             </button>
