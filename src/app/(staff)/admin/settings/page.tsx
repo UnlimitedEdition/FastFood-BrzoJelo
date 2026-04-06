@@ -175,7 +175,10 @@ export default function SettingsPage() {
       .eq("id", restaurant.id);
 
     setSaving(false);
-    showToast("Podešavanja sačuvana! Osvežite stranicu da vidite promene u navigaciji.");
+    showToast("Podešavanja sačuvana!");
+
+    // Force full page reload so navigation picks up new station config
+    setTimeout(() => window.location.reload(), 500);
   }
 
   function toggleSection(id: string) {
