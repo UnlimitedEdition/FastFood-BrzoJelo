@@ -7,19 +7,66 @@ const supabaseAdmin = getServiceClient();
 
 export async function POST(req: NextRequest) {
   try {
-    // Rate limiting
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
     const { allowed } = checkRateLimit(`staff-login:${ip}`);
     if (!allowed) {
       return NextResponse.json({ error: "Previše pokušaja. Sačekajte 15 minuta." }, { status: 429 });
     }
 
-    const { pin, role } = await req.json();
+    const { pin, role, staff_id } = await req.json();
 
     if (!pin || !role || !["kitchen", "reception"].includes(role)) {
       return NextResponse.json({ error: "Nedostaju podaci" }, { status: 400 });
     }
 
+    // If staff_id provided, verify only that specific person's PIN
+    if (staff_id) {
+      const { data: staff } = await supabaseAdmin
+        .from("staff_pins")
+        .select("id, name, restaurant_id, pin_hash, role")
+        .eq("id", staff_id)
+        .eq("role", role)
+        .eq("active", true)
+        .single();
+
+      if (!staff) {
+        return NextResponse.json({ error: "Radnik nije pronađen" }, { status: 404 });
+      }
+
+      const match = await verifyPin(pin, staff.pin_hash);
+      if (match) {
+        await supabaseAdmin.from("audit_log").insert({
+          action: "staff_login",
+          entity_type: "staff",
+          entity_id: staff.id,
+          ip_address: ip,
+          user_agent: req.headers.get("user-agent") || "unknown",
+          restaurant_id: staff.restaurant_id,
+          metadata: { name: staff.name, role: staff.role },
+        });
+
+        return NextResponse.json({
+          id: staff.id,
+          name: staff.name,
+          role: staff.role,
+          restaurantId: staff.restaurant_id,
+        });
+      }
+
+      await supabaseAdmin.from("audit_log").insert({
+        action: "staff_login_failed",
+        entity_type: "staff",
+        entity_id: staff.id,
+        ip_address: ip,
+        user_agent: req.headers.get("user-agent") || "unknown",
+        restaurant_id: staff.restaurant_id,
+        metadata: { name: staff.name, role: staff.role },
+      });
+
+      return NextResponse.json({ error: "Pogrešan PIN" }, { status: 401 });
+    }
+
+    // Fallback: try all staff PINs for the role (backward compat)
     const { data: staffPins } = await supabaseAdmin
       .from("staff_pins")
       .select("id, name, restaurant_id, pin_hash, role")
@@ -30,7 +77,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Pogrešan PIN" }, { status: 401 });
     }
 
-    // Try each staff member's PIN
     for (const staff of staffPins) {
       const match = await verifyPin(pin, staff.pin_hash);
       if (match) {
@@ -53,7 +99,6 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Log failed attempt
     await supabaseAdmin.from("audit_log").insert({
       action: "staff_login_failed",
       entity_type: "staff",
