@@ -8,7 +8,17 @@ import { Send, Users, Star, Megaphone, Trophy } from "lucide-react";
 
 type Tab = "loyalty" | "campaigns" | "customers";
 
+import ModuleGate from "@/components/module-gate";
+
 export default function MarketingPage() {
+  return (
+    <ModuleGate moduleKey="marketing">
+      <MarketingContent />
+    </ModuleGate>
+  );
+}
+
+function MarketingContent() {
   const [restaurantId, setRestaurantId] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("customers");
   const [customers, setCustomers] = useState<Customer[]>([]);

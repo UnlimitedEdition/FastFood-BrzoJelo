@@ -9,7 +9,17 @@ interface IngredientWithUsage extends Ingredient {
   usedBy: { menuItemId: string; menuItemName: string; quantityUsed: number }[];
 }
 
+import ModuleGate from "@/components/module-gate";
+
 export default function InventoryPage() {
+  return (
+    <ModuleGate moduleKey="inventory">
+      <InventoryContent />
+    </ModuleGate>
+  );
+}
+
+function InventoryContent() {
   const [restaurantId, setRestaurantId] = useState<string | null>(null);
   const [ingredients, setIngredients] = useState<IngredientWithUsage[]>([]);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);

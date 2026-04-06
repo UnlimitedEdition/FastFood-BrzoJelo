@@ -7,7 +7,17 @@ import { useToast } from "@/components/toast";
 import type { StaffPin } from "@/lib/types/database";
 import { Plus, Trash2, Save, ChefHat, HandPlatter, ToggleLeft, ToggleRight } from "lucide-react";
 
+import ModuleGate from "@/components/module-gate";
+
 export default function StaffPage() {
+  return (
+    <ModuleGate moduleKey="staff_management">
+      <StaffContent />
+    </ModuleGate>
+  );
+}
+
+function StaffContent() {
   const [restaurantId, setRestaurantId] = useState<string | null>(null);
   const [staff, setStaff] = useState<StaffPin[]>([]);
   const [loading, setLoading] = useState(true);

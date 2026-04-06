@@ -45,7 +45,17 @@ interface HourlyData {
 
 const COLORS = ["#e63946", "#457b9d", "#2a9d8f", "#e9c46a", "#f4a261", "#264653", "#a8dadc", "#ff6b6b"];
 
+import ModuleGate from "@/components/module-gate";
+
 export default function AnalyticsPage() {
+  return (
+    <ModuleGate moduleKey="analytics">
+      <AnalyticsContent />
+    </ModuleGate>
+  );
+}
+
+function AnalyticsContent() {
   const [restaurantId, setRestaurantId] = useState<string | null>(null);
   const [restaurantName, setRestaurantName] = useState("BrzoJelo");
   const [period, setPeriod] = useState<Period>("week");

@@ -7,7 +7,17 @@ import { useToast } from "@/components/toast";
 import type { Driver } from "@/lib/types/database";
 import { Plus, Trash2, Save, Truck, Phone, ToggleLeft, ToggleRight } from "lucide-react";
 
+import ModuleGate from "@/components/module-gate";
+
 export default function DriversPage() {
+  return (
+    <ModuleGate moduleKey="delivery_basic">
+      <DriversContent />
+    </ModuleGate>
+  );
+}
+
+function DriversContent() {
   const [restaurantId, setRestaurantId] = useState<string | null>(null);
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [loading, setLoading] = useState(true);

@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useToast } from "@/components/toast";
-import { Plus, Trash2, Save, Store, ExternalLink } from "lucide-react";
+import { Plus, Trash2, Save, Store, ExternalLink, Settings2 } from "lucide-react";
 import Link from "next/link";
+import type { ModuleKey, RestaurantModule } from "@/lib/types/database";
+import { ALL_MODULES } from "@/lib/types/database";
 
 interface RestaurantRow {
   id: string;
@@ -21,6 +23,9 @@ export default function RestaurantsPage() {
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Partial<RestaurantRow> & { owner_email?: string } | null>(null);
   const [saving, setSaving] = useState(false);
+  const [modulesFor, setModulesFor] = useState<RestaurantRow | null>(null);
+  const [moduleStates, setModuleStates] = useState<Record<ModuleKey, boolean>>({} as Record<ModuleKey, boolean>);
+  const [savingModules, setSavingModules] = useState(false);
   const { showToast } = useToast();
   const supabase = createClient();
 
@@ -31,6 +36,60 @@ export default function RestaurantsPage() {
   }
 
   useEffect(() => { loadData(); }, []);
+
+  async function openModules(restaurant: RestaurantRow) {
+    setModulesFor(restaurant);
+
+    // Load current modules for this restaurant
+    const { data } = await supabase
+      .from("restaurant_modules")
+      .select("module_key, enabled")
+      .eq("restaurant_id", restaurant.id);
+
+    const states: Record<string, boolean> = {};
+    ALL_MODULES.forEach((m) => { states[m.key] = false; });
+    if (data) {
+      data.forEach((row) => {
+        states[row.module_key] = row.enabled;
+      });
+    }
+    setModuleStates(states as Record<ModuleKey, boolean>);
+  }
+
+  async function saveModules() {
+    if (!modulesFor) return;
+    setSavingModules(true);
+
+    const { data: { user } } = await supabase.auth.getUser();
+
+    for (const mod of ALL_MODULES) {
+      const enabled = moduleStates[mod.key] || false;
+
+      // Upsert: insert or update
+      await supabase
+        .from("restaurant_modules")
+        .upsert(
+          {
+            restaurant_id: modulesFor.id,
+            module_key: mod.key,
+            enabled,
+            enabled_at: new Date().toISOString(),
+            enabled_by: user?.id || null,
+          },
+          { onConflict: "restaurant_id,module_key" }
+        );
+    }
+
+    setSavingModules(false);
+    showToast("Moduli sacuvani!", "success");
+    setModulesFor(null);
+  }
+
+  function toggleAll(enabled: boolean) {
+    const states: Record<string, boolean> = {};
+    ALL_MODULES.forEach((m) => { states[m.key] = enabled; });
+    setModuleStates(states as Record<ModuleKey, boolean>);
+  }
 
   async function saveRestaurant() {
     if (!editing) return;
@@ -49,7 +108,6 @@ export default function RestaurantsPage() {
       }).eq("id", editing.id);
       if (error) { showToast(`Greska: ${error.message}`, "error"); setSaving(false); return; }
     } else {
-      // For new restaurant, we need owner_id — create via service key API
       const res = await fetch("/api/admin/create-restaurant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -109,6 +167,13 @@ export default function RestaurantsPage() {
               <Link href={`/r/${r.slug}`} target="_blank" className="rounded-lg border border-border p-2 hover:bg-gray-50">
                 <ExternalLink size={16} />
               </Link>
+              <button
+                onClick={() => openModules(r)}
+                className="flex items-center gap-1.5 rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-sm font-medium text-orange-700 hover:bg-orange-100"
+              >
+                <Settings2 size={16} />
+                Moduli
+              </button>
               <button onClick={() => setEditing({ ...r })} className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-gray-50">
                 Izmeni
               </button>
@@ -120,6 +185,7 @@ export default function RestaurantsPage() {
         ))}
       </div>
 
+      {/* Edit restaurant modal */}
       {editing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-md rounded-2xl bg-white p-6">
@@ -144,6 +210,88 @@ export default function RestaurantsPage() {
               <button onClick={saveRestaurant} disabled={saving}
                 className="flex-1 rounded-lg bg-brand py-2 font-medium text-white hover:bg-brand-dark disabled:opacity-50">
                 <Save size={16} className="mr-1 inline" /> Sacuvaj
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modules modal */}
+      {modulesFor && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-lg rounded-2xl bg-white p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-lg font-bold">Moduli: {modulesFor.name}</h3>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => toggleAll(true)}
+                  className="rounded-lg bg-green-100 px-3 py-1 text-xs font-medium text-green-700 hover:bg-green-200"
+                >
+                  Ukljuci sve
+                </button>
+                <button
+                  onClick={() => toggleAll(false)}
+                  className="rounded-lg bg-red-100 px-3 py-1 text-xs font-medium text-red-700 hover:bg-red-200"
+                >
+                  Iskljuci sve
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              {ALL_MODULES.map((mod) => (
+                <label
+                  key={mod.key}
+                  className={`flex cursor-pointer items-center gap-4 rounded-xl border-2 p-4 transition ${
+                    moduleStates[mod.key]
+                      ? "border-green-300 bg-green-50"
+                      : "border-border bg-white"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={moduleStates[mod.key] || false}
+                    onChange={(e) =>
+                      setModuleStates({ ...moduleStates, [mod.key]: e.target.checked })
+                    }
+                    className="h-5 w-5 rounded accent-green-600"
+                  />
+                  <div className="flex-1">
+                    <div className="font-semibold">{mod.label}</div>
+                    <div className="text-sm text-muted">{mod.description}</div>
+                  </div>
+                  <div className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                    moduleStates[mod.key]
+                      ? "bg-green-200 text-green-800"
+                      : "bg-gray-200 text-gray-600"
+                  }`}>
+                    {moduleStates[mod.key] ? "ON" : "OFF"}
+                  </div>
+                </label>
+              ))}
+            </div>
+
+            {/* Dependency note */}
+            {moduleStates.delivery_advanced && !moduleStates.delivery_basic && (
+              <div className="mt-3 rounded-lg bg-yellow-50 border border-yellow-200 px-4 py-2 text-sm text-yellow-700">
+                "Dostava napredna" zahteva "Dostava osnovna". Ukljucite oba.
+              </div>
+            )}
+
+            <div className="mt-4 flex gap-2">
+              <button
+                onClick={() => setModulesFor(null)}
+                className="flex-1 rounded-lg border border-border py-2 font-medium hover:bg-gray-50"
+              >
+                Otkazi
+              </button>
+              <button
+                onClick={saveModules}
+                disabled={savingModules}
+                className="flex-1 rounded-lg bg-brand py-2 font-medium text-white hover:bg-brand-dark disabled:opacity-50"
+              >
+                <Save size={16} className="mr-1 inline" />
+                {savingModules ? "Cuvanje..." : "Sacuvaj module"}
               </button>
             </div>
           </div>

@@ -1,3 +1,50 @@
+// Module keys for feature gating
+export type ModuleKey =
+  | "delivery_basic"
+  | "delivery_advanced"
+  | "analytics"
+  | "marketing"
+  | "inventory"
+  | "loyalty"
+  | "multi_station"
+  | "staff_management";
+
+export interface RestaurantModule {
+  id: string;
+  restaurant_id: string;
+  module_key: ModuleKey;
+  enabled: boolean;
+  enabled_at: string;
+  enabled_by: string | null;
+}
+
+export const ALL_MODULES: { key: ModuleKey; label: string; description: string }[] = [
+  { key: "delivery_basic", label: "Dostava (osnovna)", description: "Vozaci, GPS pracenje, preuzimanje i dostava" },
+  { key: "delivery_advanced", label: "Dostava (napredna)", description: "Mapa, ETA, chat, ocene, foto dokaz" },
+  { key: "analytics", label: "Analitika", description: "Grafikoni, izvestaji, trendovi prodaje" },
+  { key: "marketing", label: "Marketing", description: "SMS/Viber kampanje, promocije" },
+  { key: "inventory", label: "Inventar", description: "Pracenje zaliha, automatska obavestenja" },
+  { key: "loyalty", label: "Loyalty program", description: "Poeni, nagrade za musterije" },
+  { key: "multi_station", label: "Visestruke stanice", description: "Konfiguracija 1-4 monitora" },
+  { key: "staff_management", label: "Osoblje & Audit", description: "PIN sistem, audit log, pracenje aktivnosti" },
+];
+
+// Station configuration types
+export type StationView = "kitchen" | "orders" | "pickup" | "driver";
+export type StationAuth = "admin" | "pin_kitchen" | "pin_reception" | "pin_driver" | "any_pin";
+
+export interface StationDefinition {
+  id: string;
+  label: string;
+  views: StationView[];
+  auth: StationAuth;
+}
+
+export interface StationConfig {
+  mode: 1 | 2 | 3 | 4;
+  stations: StationDefinition[];
+}
+
 export type OrderStatus = "nova" | "priprema" | "gotova" | "recepcija" | "otkazana";
 export type OrderType = "na_mestu" | "za_poneti" | "dostava";
 export type LoyaltyType = "earned" | "redeemed";

@@ -15,7 +15,17 @@ interface AuditEntry {
   created_at: string;
 }
 
+import ModuleGate from "@/components/module-gate";
+
 export default function AuditPage() {
+  return (
+    <ModuleGate moduleKey="staff_management">
+      <AuditContent />
+    </ModuleGate>
+  );
+}
+
+function AuditContent() {
   const [entries, setEntries] = useState<AuditEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [expandedId, setExpandedId] = useState<string | null>(null);

@@ -8,6 +8,7 @@ import type { OrderType } from "@/lib/types/database";
 import { subscribeToPush, registerServiceWorker } from "@/lib/notifications";
 import { verifyTableToken } from "@/lib/table-token";
 import { saveRecentOrder } from "@/lib/recent-orders";
+import { createClient } from "@/lib/supabase/client";
 
 export default function CheckoutPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -23,6 +24,7 @@ export default function CheckoutPage() {
   const [orderType, setOrderType] = useState<OrderType>(
     hasTable ? "na_mestu" : "za_poneti"
   );
+  const [deliveryEnabled, setDeliveryEnabled] = useState(true);
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
@@ -42,6 +44,30 @@ export default function CheckoutPage() {
       }
     } catch {}
   }, []);
+
+  // Check if delivery module is enabled for this restaurant
+  useEffect(() => {
+    async function checkDelivery() {
+      const supabase = createClient();
+      const { data: restaurant } = await supabase
+        .from("restaurants")
+        .select("id")
+        .eq("slug", slug)
+        .single();
+      if (!restaurant) return;
+
+      const { data: mod } = await supabase
+        .from("restaurant_modules")
+        .select("enabled")
+        .eq("restaurant_id", restaurant.id)
+        .eq("module_key", "delivery_basic")
+        .eq("enabled", true)
+        .maybeSingle();
+
+      setDeliveryEnabled(!!mod);
+    }
+    checkDelivery();
+  }, [slug]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -187,7 +213,7 @@ export default function CheckoutPage() {
               [
                 { value: "na_mestu", label: "Na mestu", needsTable: true },
                 { value: "za_poneti", label: "Za poneti", needsTable: false },
-                { value: "dostava", label: "Dostava", needsTable: false },
+                ...(deliveryEnabled ? [{ value: "dostava" as const, label: "Dostava", needsTable: false }] : []),
               ] as const
             ).map((opt) => {
               const disabled = opt.needsTable && !hasTable;

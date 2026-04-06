@@ -10,12 +10,14 @@ export default function StaffLayout({
 }) {
   const pathname = usePathname();
 
-  // AdminNav only on admin management pages, NOT on login/pickup/system-admin/kitchen/driver/orders
+  // AdminNav on admin management pages, orders, and station pages
   const showNav =
-    pathname.startsWith("/admin/") &&
-    pathname !== "/admin/login" &&
-    pathname !== "/admin/pickup" &&
-    !pathname.startsWith("/system-admin");
+    (pathname.startsWith("/admin/") &&
+      pathname !== "/admin/login" &&
+      pathname !== "/admin/pickup" &&
+      !pathname.startsWith("/system-admin")) ||
+    pathname.startsWith("/station/") ||
+    pathname === "/orders";
 
   return (
     <>

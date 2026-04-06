@@ -5,6 +5,9 @@ import { createClient } from "@/lib/supabase/client";
 import { useToast } from "@/components/toast";
 import type { Restaurant } from "@/lib/types/database";
 import { Save, MapPin, Clock, Truck } from "lucide-react";
+import type { StationConfig } from "@/lib/types/database";
+import { getStationConfig, STATION_PRESETS } from "@/lib/station-presets";
+import StationConfigSection from "@/components/station/station-config-section";
 
 interface RestaurantSettings {
   tableCount?: number;
@@ -12,6 +15,7 @@ interface RestaurantSettings {
   rewardThreshold?: number;
   minDeliveryOrder?: number;
   deliveryRadius?: number;
+  stationConfig?: StationConfig;
   workingHours?: {
     open: string;
     close: string;
@@ -37,6 +41,7 @@ export default function SettingsPage() {
   const [openTime, setOpenTime] = useState("08:00");
   const [closeTime, setCloseTime] = useState("23:00");
   const [workDays, setWorkDays] = useState([1, 2, 3, 4, 5, 6, 0]); // Mon-Sun
+  const [stationConfig, setStationConfig] = useState<StationConfig>(STATION_PRESETS[4]);
 
   const supabase = createClient();
   const { showToast } = useToast();
@@ -68,6 +73,7 @@ export default function SettingsPage() {
           setCloseTime(s.workingHours.close || "23:00");
           setWorkDays(s.workingHours.days || [1, 2, 3, 4, 5, 6, 0]);
         }
+        setStationConfig(getStationConfig(data.settings as Record<string, unknown>));
       }
       setLoading(false);
     }
@@ -83,6 +89,7 @@ export default function SettingsPage() {
       tableCount,
       minDeliveryOrder,
       deliveryRadius,
+      stationConfig,
       workingHours: {
         open: openTime,
         close: closeTime,
@@ -303,6 +310,9 @@ export default function SettingsPage() {
             </div>
           </div>
         </section>
+
+        {/* Station config */}
+        <StationConfigSection value={stationConfig} onChange={setStationConfig} />
 
         {/* Save button */}
         <button

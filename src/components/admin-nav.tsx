@@ -16,29 +16,31 @@ import {
   ClipboardList,
   HandPlatter,
   Eye,
-  MoreHorizontal,
   Settings,
   Users,
   Shield,
+  Monitor,
 } from "lucide-react";
+import type { StationConfig, ModuleKey } from "@/lib/types/database";
+import { getStationConfig } from "@/lib/station-presets";
 
-const PRIMARY_NAV = [
-  { href: "/orders", label: "Narudžbine", icon: ClipboardList },
-  { href: "/kitchen", label: "Kuhinja", icon: ChefHat },
-  { href: "/admin/pickup", label: "Recepcija", icon: HandPlatter },
-  { href: "/driver", label: "Dostava", icon: Truck },
+const DEFAULT_PRIMARY_NAV = [
+  { href: "/orders", label: "Narudžbine", icon: ClipboardList, module: null },
+  { href: "/kitchen", label: "Kuhinja", icon: ChefHat, module: null },
+  { href: "/admin/pickup", label: "Recepcija", icon: HandPlatter, module: null },
+  { href: "/driver", label: "Dostava", icon: Truck, module: "delivery_basic" as ModuleKey },
 ];
 
 const MORE_NAV = [
-  { href: "/admin/menu", label: "Uredi meni", icon: UtensilsCrossed },
-  { href: "/admin/qr", label: "QR Kodovi", icon: QrCode },
-  { href: "/admin/analytics", label: "Analitika", icon: BarChart3 },
-  { href: "/admin/inventory", label: "Zalihe", icon: Package },
-  { href: "/admin/drivers", label: "Dostavljači", icon: Truck },
-  { href: "/admin/staff", label: "Osoblje", icon: Users },
-  { href: "/admin/marketing", label: "Marketing", icon: Megaphone },
-  { href: "/admin/audit", label: "Audit Log", icon: Shield },
-  { href: "/admin/settings", label: "Podešavanja", icon: Settings },
+  { href: "/admin/menu", label: "Uredi meni", icon: UtensilsCrossed, module: null },
+  { href: "/admin/qr", label: "QR Kodovi", icon: QrCode, module: null },
+  { href: "/admin/analytics", label: "Analitika", icon: BarChart3, module: "analytics" as ModuleKey },
+  { href: "/admin/inventory", label: "Zalihe", icon: Package, module: "inventory" as ModuleKey },
+  { href: "/admin/drivers", label: "Dostavljači", icon: Truck, module: "delivery_basic" as ModuleKey },
+  { href: "/admin/staff", label: "Osoblje", icon: Users, module: "staff_management" as ModuleKey },
+  { href: "/admin/marketing", label: "Marketing", icon: Megaphone, module: "marketing" as ModuleKey },
+  { href: "/admin/audit", label: "Audit Log", icon: Shield, module: "staff_management" as ModuleKey },
+  { href: "/admin/settings", label: "Podešavanja", icon: Settings, module: null },
 ];
 
 export function AdminNav() {
@@ -46,21 +48,36 @@ export function AdminNav() {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [slug, setSlug] = useState<string | null>(null);
+  const [stationConfig, setStationConfig] = useState<StationConfig | null>(null);
+  const [enabledModules, setEnabledModules] = useState<ModuleKey[]>([]);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    async function loadSlug() {
+    async function loadSlugAndConfig() {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
       const { data: restaurant } = await supabase
         .from("restaurants")
-        .select("slug")
+        .select("id, slug, settings")
         .eq("owner_id", user.id)
         .single();
-      if (restaurant) setSlug(restaurant.slug);
+      if (restaurant) {
+        setSlug(restaurant.slug);
+        setStationConfig(getStationConfig(restaurant.settings as Record<string, unknown>));
+
+        // Load enabled modules
+        const { data: mods } = await supabase
+          .from("restaurant_modules")
+          .select("module_key")
+          .eq("restaurant_id", restaurant.id)
+          .eq("enabled", true);
+        if (mods) {
+          setEnabledModules(mods.map((m) => m.module_key as ModuleKey));
+        }
+      }
     }
-    loadSlug();
+    loadSlugAndConfig();
   }, []);
 
   useEffect(() => {
@@ -79,7 +96,28 @@ export function AdminNav() {
     router.push("/admin/login");
   }
 
-  const isMoreActive = MORE_NAV.some((item) => pathname.startsWith(item.href));
+  // Filter nav items by enabled modules
+  const hasModule = (key: ModuleKey | null) => key === null || enabledModules.includes(key);
+
+  // Build dynamic primary nav based on station config
+  const primaryNav = (() => {
+    if (!stationConfig || stationConfig.mode === 4) {
+      return DEFAULT_PRIMARY_NAV.filter((item) => hasModule(item.module));
+    }
+    // For modes 1-3, show station links instead (only if multi_station enabled)
+    if (!hasModule("multi_station")) {
+      return DEFAULT_PRIMARY_NAV.filter((item) => hasModule(item.module));
+    }
+    return stationConfig.stations.map((station, idx) => ({
+      href: `/station/${idx + 1}`,
+      label: station.label,
+      icon: Monitor,
+      module: null,
+    }));
+  })();
+
+  const filteredMoreNav = MORE_NAV.filter((item) => hasModule(item.module));
+  const isMoreActive = filteredMoreNav.some((item) => pathname.startsWith(item.href));
 
   return (
     <nav className="border-b border-border bg-white">
@@ -89,8 +127,8 @@ export function AdminNav() {
         </Link>
 
         <div className="flex items-center gap-1">
-          {/* Primary nav — always visible */}
-          {PRIMARY_NAV.map((item) => {
+          {/* Primary nav — dynamic based on station config */}
+          {primaryNav.map((item) => {
             const active = pathname.startsWith(item.href);
             return (
               <Link
@@ -137,7 +175,7 @@ export function AdminNav() {
 
             {menuOpen && (
               <div className="absolute right-0 top-full mt-1 z-50 w-56 rounded-xl border border-border bg-white py-1 shadow-lg">
-                {MORE_NAV.map((item) => {
+                {filteredMoreNav.map((item) => {
                   const active = pathname.startsWith(item.href);
                   return (
                     <Link
