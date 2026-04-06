@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useToast } from "@/components/toast";
-import { LogOut, Truck, DollarSign } from "lucide-react";
+import { LogOut, Truck, DollarSign, ArrowLeft } from "lucide-react";
+import Link from "next/link";
 import { subscribeToPush, registerServiceWorker } from "@/lib/notifications";
 import DriverPanel from "@/components/station/driver-panel";
 import DriverEarnings from "@/components/delivery/driver-earnings";
@@ -125,6 +126,9 @@ export default function DriverPage() {
     <div className="min-h-screen bg-gray-900 text-white">
       <header className="flex items-center justify-between border-b border-gray-700 px-4 py-3">
         <div className="flex items-center gap-3">
+          <Link href="/admin/menu" className="rounded-lg p-2 text-gray-500 hover:bg-gray-800 hover:text-white" title="Nazad">
+            <ArrowLeft size={18} />
+          </Link>
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-500 font-bold text-lg">
             {driverName.charAt(0)}
           </div>

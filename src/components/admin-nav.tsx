@@ -50,6 +50,7 @@ export function AdminNav() {
   const [slug, setSlug] = useState<string | null>(null);
   const [stationConfig, setStationConfig] = useState<StationConfig | null>(null);
   const [enabledModules, setEnabledModules] = useState<ModuleKey[]>([]);
+  const [isSystemAdmin, setIsSystemAdmin] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -76,6 +77,14 @@ export function AdminNav() {
           setEnabledModules(mods.map((m) => m.module_key as ModuleKey));
         }
       }
+
+      // Check if user is system admin
+      const { data: sysAdmin } = await supabase
+        .from("system_admins")
+        .select("id")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (sysAdmin) setIsSystemAdmin(true);
     }
     loadSlugAndConfig();
   }, []);
@@ -193,6 +202,19 @@ export function AdminNav() {
                     </Link>
                   );
                 })}
+                {isSystemAdmin && (
+                  <>
+                    <div className="my-1 border-t border-border" />
+                    <Link
+                      href="/system-admin"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-purple-700 transition hover:bg-purple-50"
+                    >
+                      <Shield size={16} />
+                      System Admin
+                    </Link>
+                  </>
+                )}
                 <div className="my-1 border-t border-border" />
                 <button
                   onClick={() => {

@@ -1,0 +1,9 @@
+- generic [ref=e1]:
+  - main [ref=e2]:
+    - generic [ref=e4]:
+      - generic [ref=e5]: 🍳
+      - heading "Kuhinja" [level=1] [ref=e6]
+      - paragraph [ref=e7]: Unesite PIN za pristup
+      - textbox "PIN" [active] [ref=e8]
+      - button "Pristupi" [disabled] [ref=e9]
+  - alert [ref=e10]

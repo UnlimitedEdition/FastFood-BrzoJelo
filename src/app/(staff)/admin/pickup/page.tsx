@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { LogOut } from "lucide-react";
+import { LogOut, ArrowLeft } from "lucide-react";
+import Link from "next/link";
 import StaffLogin from "@/components/staff-login";
 import { getStaffSession, clearStaffSession, type StaffSession } from "@/lib/staff-auth";
 import PickupPanel from "@/components/station/pickup-panel";
@@ -78,22 +79,31 @@ export default function PickupPage() {
 
   return (
     <div>
-      <div className="mx-auto max-w-3xl px-4 pt-4">
-        <div className="flex justify-end">
-          <button
-            onClick={() => {
-              clearStaffSession();
-              sessionStorage.setItem("brzojelo-reception-logout", "1");
-              setManualLogout(true);
-              setStaffSession(null);
-              setRestaurantId(null);
-            }}
-            className="rounded-lg p-2 text-gray-400 hover:bg-gray-200 hover:text-gray-700"
-            title="Odjava"
-          >
-            <LogOut size={20} />
-          </button>
-        </div>
+      <div className="mx-auto max-w-3xl px-4">
+        <header className="flex items-center justify-between border-b border-border py-3">
+          <div className="flex items-center gap-3">
+            <Link href="/admin/menu" className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-700" title="Nazad na upravljanje">
+              <ArrowLeft size={20} />
+            </Link>
+            <h1 className="text-lg font-bold">🏪 Recepcija</h1>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-muted">{staffSession.name}</span>
+            <button
+              onClick={() => {
+                clearStaffSession();
+                sessionStorage.setItem("brzojelo-reception-logout", "1");
+                setManualLogout(true);
+                setStaffSession(null);
+                setRestaurantId(null);
+              }}
+              className="rounded-lg p-2 text-gray-400 hover:bg-gray-200 hover:text-gray-700"
+              title="Odjava"
+            >
+              <LogOut size={20} />
+            </button>
+          </div>
+        </header>
       </div>
       {restaurantId && <PickupPanel restaurantId={restaurantId} />}
     </div>

@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { getStaffSession, clearStaffSession, type StaffSession } from "@/lib/staff-auth";
-import { LogOut } from "lucide-react";
+import { LogOut, ArrowLeft } from "lucide-react";
+import Link from "next/link";
 import NotificationPrompt from "@/components/notification-prompt";
 import StaffLogin from "@/components/staff-login";
 import KitchenPanel from "@/components/station/kitchen-panel";
@@ -45,9 +46,15 @@ export default function KitchenPage() {
 
   return (
     <div className="min-h-screen bg-gray-900">
-      <header className="flex items-center justify-between px-4 pt-4">
-        <h1 className="text-2xl font-bold text-white">🍳 Kuhinja</h1>
+      <header className="flex items-center justify-between border-b border-gray-700 px-4 py-3">
         <div className="flex items-center gap-3">
+          <Link href="/admin/menu" className="rounded-lg p-2 text-gray-400 hover:bg-gray-800 hover:text-white" title="Nazad na upravljanje">
+            <ArrowLeft size={20} />
+          </Link>
+          <h1 className="text-xl font-bold text-white">🍳 Kuhinja</h1>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-gray-400">{staffSession.name}</span>
           {restaurantId && (
             <NotificationPrompt role="kitchen" restaurantId={restaurantId} />
           )}

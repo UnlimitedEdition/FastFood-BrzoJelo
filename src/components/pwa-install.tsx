@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Download, X } from "lucide-react";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -53,8 +54,15 @@ export default function PwaInstall() {
     localStorage.setItem("brzojelo-pwa-dismissed", "1");
   }
 
-  // Already installed or dismissed
-  if (isStandalone || dismissed) return null;
+  const pathname = usePathname();
+
+  // Hide on admin/staff pages - only show on customer-facing pages
+  const isStaffPage = pathname.startsWith("/admin") || pathname.startsWith("/kitchen") ||
+    pathname.startsWith("/driver") || pathname.startsWith("/orders") ||
+    pathname.startsWith("/station") || pathname.startsWith("/system-admin");
+
+  // Already installed, dismissed, or on staff page
+  if (isStandalone || dismissed || isStaffPage) return null;
 
   // Android/Desktop — has install event
   if (installEvent) {

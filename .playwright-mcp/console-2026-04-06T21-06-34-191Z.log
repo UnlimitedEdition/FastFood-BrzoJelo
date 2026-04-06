@@ -1,0 +1,2 @@
+[     619ms] [VERBOSE] [DOM] Password field is not contained in a form: (More info: https://goo.gl/9p2vKq) %o @ https://fastfood-brzojelo.vercel.app/admin/pickup:0
+[     888ms] [INFO] Banner not shown: beforeinstallpromptevent.preventDefault() called. The page must call beforeinstallpromptevent.prompt() to show the banner. @ https://fastfood-brzojelo.vercel.app/admin/pickup:0
