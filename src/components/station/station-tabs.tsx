@@ -17,10 +17,12 @@ interface StationTabsProps {
 export default function StationTabs({ views, restaurantId, restaurantName }: StationTabsProps) {
   const [activeTab, setActiveTab] = useState<StationView>(views[0]);
 
-  // Keyboard shortcuts: Alt+1, Alt+2, etc.
+  // Keyboard shortcuts: press 1-4 to switch tabs (only when not typing in an input)
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.altKey && e.key >= "1" && e.key <= "4") {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key >= "1" && e.key <= "4" && !e.ctrlKey && !e.altKey && !e.metaKey) {
         const idx = parseInt(e.key) - 1;
         if (idx < views.length) {
           e.preventDefault();
@@ -54,7 +56,7 @@ export default function StationTabs({ views, restaurantId, restaurantName }: Sta
             <span>{VIEW_ICONS[view]}</span>
             <span>{VIEW_LABELS[view]}</span>
             <kbd className="ml-2 hidden rounded bg-gray-700 px-1.5 py-0.5 text-xs text-gray-400 md:inline">
-              Alt+{idx + 1}
+              {idx + 1}
             </kbd>
           </button>
         ))}
