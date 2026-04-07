@@ -97,19 +97,24 @@ export function MenuItemCard({ item, showDetails = false, showVariants = false, 
   const simpleCartItem = !hasVariantsOrAddons ? cartItemsForThis[0] : null;
   const simpleQty = simpleCartItem?.quantity ?? 0;
 
-  const hasAllergens = showDetails && item.allergens?.length > 0;
-  const hasDietary = showDetails && item.dietary_tags?.length > 0;
+  const allergens = item.allergens ?? [];
+  const dietaryTags = item.dietary_tags ?? [];
+  const badges = item.badges ?? [];
+  const spiceLevel = item.spice_level ?? 0;
+
+  const hasAllergens = showDetails && allergens.length > 0;
+  const hasDietary = showDetails && dietaryTags.length > 0;
   const hasCalories = showDetails && item.calories;
   const hasPrepTime = showDetails && item.prep_time;
-  const hasSpice = showDetails && item.spice_level > 0;
-  const hasBadges = item.badges?.length > 0;
+  const hasSpice = showDetails && spiceLevel > 0;
+  const hasBadges = badges.length > 0;
 
   return (
     <div className="rounded-xl border border-border bg-white overflow-hidden shadow-sm dark:bg-[#1e1e1e] dark:border-gray-700 transition hover:shadow-lg">
       {/* Badges */}
       {hasBadges && (
         <div className="flex gap-1 px-3 pt-2">
-          {item.badges.map((badge) => {
+          {badges.map((badge) => {
             const opt = BADGE_OPTIONS.find((b) => b.key === badge);
             return opt ? (
               <span key={badge} className={`rounded-full px-2 py-0.5 text-xs font-semibold ${opt.color}`}>{opt.label}</span>
@@ -135,8 +140,8 @@ export function MenuItemCard({ item, showDetails = false, showVariants = false, 
             {!open && (hasPrepTime || hasSpice || hasDietary) && (
               <div className="mt-1 flex flex-wrap gap-1">
                 {hasPrepTime && <span className="inline-flex items-center gap-0.5 rounded-full bg-gray-100 dark:bg-gray-800 px-2 py-0.5 text-xs text-muted"><Clock size={10} /> {item.prep_time} min</span>}
-                {hasSpice && <span className="inline-flex items-center gap-0.5 rounded-full bg-red-50 dark:bg-red-900/30 px-2 py-0.5 text-xs text-red-600"><Flame size={10} /> {"🌶️".repeat(Math.min(item.spice_level, 3))}</span>}
-                {hasDietary && item.dietary_tags.slice(0, 2).map((tag) => { const dt = DIETARY_TAGS.find((d) => d.key === tag); return dt ? <span key={tag} className="rounded-full bg-green-50 dark:bg-green-900/30 px-2 py-0.5 text-xs text-green-700 dark:text-green-400">{dt.emoji} {dt.label}</span> : null; })}
+                {hasSpice && <span className="inline-flex items-center gap-0.5 rounded-full bg-red-50 dark:bg-red-900/30 px-2 py-0.5 text-xs text-red-600"><Flame size={10} /> {"🌶️".repeat(Math.min(spiceLevel, 3))}</span>}
+                {hasDietary && dietaryTags.slice(0, 2).map((tag) => { const dt = DIETARY_TAGS.find((d) => d.key === tag); return dt ? <span key={tag} className="rounded-full bg-green-50 dark:bg-green-900/30 px-2 py-0.5 text-xs text-green-700 dark:text-green-400">{dt.emoji} {dt.label}</span> : null; })}
               </div>
             )}
           </div>
@@ -180,19 +185,19 @@ export function MenuItemCard({ item, showDetails = false, showVariants = false, 
                 <div className="flex flex-wrap gap-2">
                   {hasPrepTime && <div className="flex items-center gap-1.5 rounded-lg bg-blue-50 dark:bg-blue-900/20 px-3 py-1.5 text-sm"><Clock size={14} className="text-blue-600" /><span className="text-blue-700 dark:text-blue-400">{item.prep_time} min</span></div>}
                   {hasCalories && <div className="rounded-lg bg-gray-100 dark:bg-gray-800 px-3 py-1.5 text-sm">{item.calories} kcal</div>}
-                  {hasSpice && <div className="flex items-center gap-1 rounded-lg bg-red-50 dark:bg-red-900/20 px-3 py-1.5 text-sm"><Flame size={14} className="text-red-500" /><span>{"🌶️".repeat(item.spice_level)}</span></div>}
+                  {hasSpice && <div className="flex items-center gap-1 rounded-lg bg-red-50 dark:bg-red-900/20 px-3 py-1.5 text-sm"><Flame size={14} className="text-red-500" /><span>{"🌶️".repeat(spiceLevel)}</span></div>}
                 </div>
               )}
               {hasDietary && (
                 <div className="flex flex-wrap gap-1.5">
-                  {item.dietary_tags.map((tag) => { const dt = DIETARY_TAGS.find((d) => d.key === tag); return dt ? <span key={tag} className="inline-flex items-center gap-1 rounded-full bg-green-100 dark:bg-green-900/30 px-2.5 py-1 text-xs font-medium text-green-800 dark:text-green-400">{dt.emoji} {dt.label}</span> : null; })}
+                  {dietaryTags.map((tag) => { const dt = DIETARY_TAGS.find((d) => d.key === tag); return dt ? <span key={tag} className="inline-flex items-center gap-1 rounded-full bg-green-100 dark:bg-green-900/30 px-2.5 py-1 text-xs font-medium text-green-800 dark:text-green-400">{dt.emoji} {dt.label}</span> : null; })}
                 </div>
               )}
               {hasAllergens && (
                 <div className="rounded-lg bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 px-3 py-2">
                   <p className="text-xs font-semibold text-yellow-800 dark:text-yellow-400 mb-1">Alergeni:</p>
                   <div className="flex flex-wrap gap-1">
-                    {item.allergens.map((a) => { const al = ALLERGEN_LIST.find((x) => x.key === a); return al ? <span key={a} className="inline-flex items-center gap-0.5 rounded-full bg-yellow-100 dark:bg-yellow-800/40 px-2 py-0.5 text-xs text-yellow-800 dark:text-yellow-300">{al.emoji} {al.label}</span> : null; })}
+                    {allergens.map((a) => { const al = ALLERGEN_LIST.find((x) => x.key === a); return al ? <span key={a} className="inline-flex items-center gap-0.5 rounded-full bg-yellow-100 dark:bg-yellow-800/40 px-2 py-0.5 text-xs text-yellow-800 dark:text-yellow-300">{al.emoji} {al.label}</span> : null; })}
                   </div>
                 </div>
               )}

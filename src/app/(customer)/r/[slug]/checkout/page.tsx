@@ -101,8 +101,8 @@ export default function CheckoutPage() {
           menu_item_id: i.menuItem.id,
           quantity: i.quantity,
           notes: i.notes || null,
-          variant_id: i.selectedVariantId || null,
-          addon_ids: i.selectedAddonIds || [],
+          variant_id: i.selectedVariantId ?? null,
+          addon_ids: i.selectedAddonIds ?? [],
         })),
         table_number: tableNumber ? parseInt(tableNumber) : null,
         type: orderType,
@@ -204,8 +204,8 @@ export default function CheckoutPage() {
               {item.selectedVariantName && (
                 <p className="text-xs text-brand mt-0.5">{item.selectedVariantName} — {Number(item.selectedVariantPrice).toFixed(0)} RSD</p>
               )}
-              {item.selectedAddonNames.length > 0 && (
-                <p className="text-xs text-muted mt-0.5">+ {item.selectedAddonNames.join(", ")} (+{Number(item.selectedAddonsPrice).toFixed(0)} RSD)</p>
+              {(item.selectedAddonNames?.length ?? 0) > 0 && (
+                <p className="text-xs text-muted mt-0.5">+ {item.selectedAddonNames.join(", ")} (+{Number(item.selectedAddonsPrice || 0).toFixed(0)} RSD)</p>
               )}
               {item.notes && (
                 <p className="text-xs text-muted italic mt-0.5">{item.notes}</p>

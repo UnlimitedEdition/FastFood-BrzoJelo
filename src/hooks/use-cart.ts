@@ -21,16 +21,32 @@ export interface CartItem {
 
 // Unique key for cart item: same item with different variant/addons = different cart entry
 function cartItemKey(menuItemId: string, variantId: string | null, addonIds: string[]): string {
-  return `${menuItemId}|${variantId || ""}|${[...addonIds].sort().join(",")}`;
+  return `${menuItemId}|${variantId || ""}|${[...(addonIds || [])].sort().join(",")}`;
+}
+
+// Ensure old cart items from localStorage have all required fields
+function sanitizeCartItem(item: CartItem): CartItem {
+  return {
+    ...item,
+    selectedVariantId: item.selectedVariantId ?? null,
+    selectedVariantName: item.selectedVariantName ?? null,
+    selectedVariantPrice: item.selectedVariantPrice ?? 0,
+    selectedAddonIds: item.selectedAddonIds ?? [],
+    selectedAddonNames: item.selectedAddonNames ?? [],
+    selectedAddonsPrice: item.selectedAddonsPrice ?? 0,
+    notes: item.notes ?? "",
+  };
 }
 
 function getItemKey(item: CartItem): string {
-  return cartItemKey(item.menuItem.id, item.selectedVariantId, item.selectedAddonIds);
+  const safe = sanitizeCartItem(item);
+  return cartItemKey(safe.menuItem.id, safe.selectedVariantId, safe.selectedAddonIds);
 }
 
 function getItemPrice(item: CartItem): number {
-  const base = item.selectedVariantPrice > 0 ? item.selectedVariantPrice : Number(item.menuItem.price);
-  return base + item.selectedAddonsPrice;
+  const safe = sanitizeCartItem(item);
+  const base = safe.selectedVariantPrice > 0 ? safe.selectedVariantPrice : Number(safe.menuItem.price);
+  return base + (safe.selectedAddonsPrice || 0);
 }
 
 export interface AddItemOptions {
@@ -127,7 +143,17 @@ const useCartStore = create<CartState>()(
       itemCount: () =>
         get().items.reduce((sum, i) => sum + i.quantity, 0),
     }),
-    { name: "brzojelo-cart" }
+    {
+      name: "brzojelo-cart",
+      version: 1,
+      migrate: (persisted: unknown) => {
+        const state = persisted as CartState;
+        return {
+          ...state,
+          items: (state.items || []).map(sanitizeCartItem),
+        };
+      },
+    }
   )
 );
 
@@ -152,5 +178,8 @@ export function useCart() {
     };
   }
 
-  return store;
+  return {
+    ...store,
+    items: store.items.map(sanitizeCartItem),
+  };
 }

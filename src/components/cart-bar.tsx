@@ -58,7 +58,7 @@ export function CartBar({
                         <p className="text-xs text-brand font-medium">{item.selectedVariantName}</p>
                       )}
                       {/* Addon names */}
-                      {item.selectedAddonNames.length > 0 && (
+                      {(item.selectedAddonNames?.length ?? 0) > 0 && (
                         <p className="text-xs text-muted truncate">+ {item.selectedAddonNames.join(", ")}</p>
                       )}
                       {item.notes && (

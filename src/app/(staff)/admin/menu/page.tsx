@@ -279,14 +279,14 @@ export default function AdminMenuPage() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-medium text-gray-900 dark:text-white">{item.name}</span>
                     <span className="text-brand font-semibold">{Number(item.price).toFixed(0)} RSD</span>
-                    {item.badges?.map((b) => { const opt = BADGE_OPTIONS.find((x) => x.key === b); return opt ? <span key={b} className={`rounded-full px-2 py-0.5 text-xs font-semibold ${opt.color}`}>{opt.label}</span> : null; })}
+                    {(item.badges ?? []).map((b) => { const opt = BADGE_OPTIONS.find((x) => x.key === b); return opt ? <span key={b} className={`rounded-full px-2 py-0.5 text-xs font-semibold ${opt.color}`}>{opt.label}</span> : null; })}
                   </div>
                   {item.description && <p className="text-sm text-muted truncate">{item.description}</p>}
                   <div className="flex flex-wrap gap-1 mt-1">
                     {item.prep_time && <span className="text-xs text-muted"><Clock size={10} className="inline" /> {item.prep_time}min</span>}
-                    {item.spice_level > 0 && <span className="text-xs"><Flame size={10} className="inline text-red-500" /> {"🌶️".repeat(item.spice_level)}</span>}
-                    {item.dietary_tags?.map((t) => { const dt = DIETARY_TAGS.find((d) => d.key === t); return dt ? <span key={t} className="text-xs text-green-600">{dt.emoji}</span> : null; })}
-                    {item.allergens?.length > 0 && <span className="text-xs text-yellow-600">⚠️ {item.allergens.length} alergena</span>}
+                    {(item.spice_level ?? 0) > 0 && <span className="text-xs"><Flame size={10} className="inline text-red-500" /> {"🌶️".repeat(item.spice_level)}</span>}
+                    {(item.dietary_tags ?? []).map((t) => { const dt = DIETARY_TAGS.find((d) => d.key === t); return dt ? <span key={t} className="text-xs text-green-600">{dt.emoji}</span> : null; })}
+                    {(item.allergens ?? []).length > 0 && <span className="text-xs text-yellow-600">⚠️ {item.allergens.length} alergena</span>}
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0 ml-2">
