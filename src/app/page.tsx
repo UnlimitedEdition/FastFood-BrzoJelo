@@ -29,7 +29,7 @@ const FEATURES = [
   { icon: Trophy, title: "Loyalty program", desc: "Bodovi za narudžbine, VIP nivoi, nagrade za stalne mušterije." },
   { icon: Monitor, title: "Multi-stanica", desc: "1-4 monitora: kuhinja, narudžbine, recepcija, dostava." },
   { icon: Shield, title: "Osoblje i audit", desc: "PIN pristup za osoblje. Audit log svih aktivnosti u sistemu." },
-  { icon: Smartphone, title: "PWA aplikacija", desc: "Instalirajte kao aplikaciju. Radi i offline. Push notifikacije." },
+  { icon: Smartphone, title: "PWA aplikacija", desc: "Instalirajte kao aplikaciju na telefon. Push notifikacije za status narudžbine." },
   { icon: Moon, title: "Tamna tema", desc: "Potpuna podrška za tamni režim. Idealno za noćne smene." },
   { icon: Puzzle, title: "Modularno", desc: "Aktivirajte samo module koji vam trebaju. Skalirajte po potrebi." },
 ];

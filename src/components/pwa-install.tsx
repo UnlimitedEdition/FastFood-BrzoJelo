@@ -80,7 +80,7 @@ export default function PwaInstall() {
           </div>
           <div>
             <p className="font-bold text-sm">Instaliraj BrzoJelo</p>
-            <p className="text-xs text-gray-500">Brži pristup, radi i offline</p>
+            <p className="text-xs text-gray-500">Brži pristup, push obaveštenja</p>
           </div>
         </div>
         <button
