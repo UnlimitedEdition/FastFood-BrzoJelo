@@ -3,10 +3,9 @@ import { verifyPin } from "@/lib/pin-hash";
 import { getServiceClient } from "@/lib/api-auth";
 import { checkRateLimit } from "@/lib/rate-limit";
 
-const supabaseAdmin = getServiceClient();
-
 export async function POST(req: NextRequest) {
   try {
+    const supabaseAdmin = getServiceClient();
     // Rate limiting
     const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
     const { allowed } = checkRateLimit(`driver-login:${clientIp}`);

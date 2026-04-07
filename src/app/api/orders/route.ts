@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceClient } from "@/lib/api-auth";
 
-const supabaseAdmin = getServiceClient();
-
 function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const R = 6371;
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
@@ -15,6 +13,7 @@ function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): nu
 
 export async function POST(req: NextRequest) {
   try {
+    const supabaseAdmin = getServiceClient();
     const body = await req.json();
     const { restaurant_slug, items, table_number, type, customer_phone, notes, address, customer_lat, customer_lng } = body;
 

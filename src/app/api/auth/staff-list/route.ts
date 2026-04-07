@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceClient } from "@/lib/api-auth";
 
-const supabaseAdmin = getServiceClient();
-
 // Returns list of active staff names for a role (no PINs!)
 export async function GET(req: NextRequest) {
+  const supabaseAdmin = getServiceClient();
   const role = req.nextUrl.searchParams.get("role");
 
   if (!role || !["kitchen", "reception"].includes(role)) {
