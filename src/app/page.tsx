@@ -4,9 +4,10 @@ import {
   Truck, Package, Megaphone, Trophy, Monitor, Shield, Smartphone,
   Moon, Puzzle, MapPin, MessageCircle, Star, Camera, Clock,
   Navigation, Users, Settings, Store, Zap, ArrowRight, Check,
-  ClipboardList, Layers, PlusCircle,
+  ClipboardList, Layers, PlusCircle, Mail, Phone,
 } from "lucide-react";
 import { LandingNav, AnimateOnScroll } from "@/components/landing/landing-client";
+import { ContactForm } from "@/components/landing/contact-form";
 
 /* ============================================================
    LANDING PAGE — BrzoJelo platforma
@@ -417,24 +418,68 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ===== CTA ===== */}
+      {/* ===== CTA + KONTAKT FORMA ===== */}
       <section id="kontakt" className="bg-gray-50 py-20 dark:bg-[#161616]">
-        <div className="mx-auto max-w-3xl px-4 text-center">
+        <div className="mx-auto max-w-6xl px-4 lg:px-8">
           <AnimateOnScroll>
-            <h2 className="mb-4 text-3xl font-extrabold text-gray-900 dark:text-white sm:text-4xl">
-              Spremni da digitalizujete vaš restoran?
-            </h2>
-            <p className="mb-8 text-lg text-muted">
-              Registrujte se za 2 minuta. Bez ugovora, bez provizije po narudžbini.
-            </p>
-            <Link href="/admin/login" className="inline-flex items-center gap-2 rounded-xl bg-brand px-8 py-4 text-lg font-bold text-white shadow-lg shadow-brand/25 transition hover:bg-brand-dark hover:shadow-xl">
-              Započnite besplatno <ArrowRight size={20} />
-            </Link>
-            <div className="mt-8 space-y-1 text-muted">
-              <p>Imate pitanja? Pišite nam na <a href="mailto:info@brzojelo.rs" className="font-medium text-brand hover:underline">info@brzojelo.rs</a></p>
-              <p>Ili pozovite: <a href="tel:+381111234567" className="font-medium text-brand hover:underline">+381 11 123 4567</a></p>
+            <div className="mb-12 text-center">
+              <h2 className="mb-3 text-3xl font-extrabold text-gray-900 dark:text-white sm:text-4xl">
+                Spremni da digitalizujete vaš restoran?
+              </h2>
+              <p className="text-lg text-muted">
+                Registrujte se za 2 minuta ili nam pišite — odgovaramo u roku od 24h.
+              </p>
             </div>
           </AnimateOnScroll>
+
+          <div className="grid gap-10 lg:grid-cols-5">
+            {/* Contact form */}
+            <AnimateOnScroll className="lg:col-span-3">
+              <div className="rounded-2xl border border-border bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-[#1e1e1e] sm:p-8">
+                <h3 className="mb-6 text-xl font-bold text-gray-900 dark:text-white">Pošaljite nam poruku</h3>
+                <ContactForm />
+              </div>
+            </AnimateOnScroll>
+
+            {/* Quick info + CTA */}
+            <AnimateOnScroll className="lg:col-span-2" delay={150}>
+              <div className="space-y-5">
+                <Link href="/admin/login" className="flex items-center justify-center gap-2 rounded-xl bg-brand px-6 py-4 text-lg font-bold text-white shadow-lg shadow-brand/25 transition hover:bg-brand-dark hover:shadow-xl">
+                  Započnite besplatno <ArrowRight size={20} />
+                </Link>
+
+                <div className="rounded-2xl border border-border bg-white p-6 dark:border-gray-700 dark:bg-[#1e1e1e]">
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand"><Mail size={20} /></div>
+                      <div>
+                        <div className="text-sm font-medium text-gray-900 dark:text-white">Email</div>
+                        <a href="mailto:info@brzojelo.rs" className="text-sm text-brand hover:underline">info@brzojelo.rs</a>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand"><Phone size={20} /></div>
+                      <div>
+                        <div className="text-sm font-medium text-gray-900 dark:text-white">Telefon</div>
+                        <a href="tel:+381111234567" className="text-sm text-brand hover:underline">+381 11 123 4567</a>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand"><MapPin size={20} /></div>
+                      <div>
+                        <div className="text-sm font-medium text-gray-900 dark:text-white">Lokacija</div>
+                        <p className="text-sm text-muted">Beograd, Srbija</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-green-200 bg-green-50 p-5 text-center dark:border-green-800 dark:bg-green-950/20">
+                  <p className="text-sm font-medium text-green-800 dark:text-green-300">Bez ugovora. Bez provizije po narudžbini. Otkažite kad hoćete.</p>
+                </div>
+              </div>
+            </AnimateOnScroll>
+          </div>
         </div>
       </section>
 
@@ -458,15 +503,16 @@ export default function LandingPage() {
             <div>
               <div className="mb-3 text-sm font-semibold uppercase tracking-wider text-gray-500">Kompanija</div>
               <ul className="space-y-2 text-sm">
-                <li><a href="#kontakt" className="hover:text-white transition">Kontakt</a></li>
+                <li><Link href="/o-nama" className="hover:text-white transition">O nama</Link></li>
+                <li><Link href="/kontakt" className="hover:text-white transition">Kontakt</Link></li>
                 <li><Link href="/admin/login" className="hover:text-white transition">Prijava</Link></li>
               </ul>
             </div>
             <div>
               <div className="mb-3 text-sm font-semibold uppercase tracking-wider text-gray-500">Pravno</div>
               <ul className="space-y-2 text-sm">
-                <li><span className="cursor-default">Uslovi korišćenja</span></li>
-                <li><span className="cursor-default">Politika privatnosti</span></li>
+                <li><Link href="/uslovi" className="hover:text-white transition">Uslovi korišćenja</Link></li>
+                <li><Link href="/privatnost" className="hover:text-white transition">Politika privatnosti</Link></li>
               </ul>
             </div>
           </div>
