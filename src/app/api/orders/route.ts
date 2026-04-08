@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceClient } from "@/lib/api-auth";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const R = 6371;
@@ -11,8 +12,17 @@ function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): nu
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+const VALID_ORDER_TYPES = ["na_mestu", "za_poneti", "dostava"];
+
 export async function POST(req: NextRequest) {
   try {
+    // --- Rate limiting ---
+    const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
+    const { allowed } = checkRateLimit(`order:${clientIp}`);
+    if (!allowed) {
+      return NextResponse.json({ error: "Previse narudzbina u kratkom roku. Sacekajte par minuta." }, { status: 429 });
+    }
+
     const supabaseAdmin = getServiceClient();
     const body = await req.json();
     const { restaurant_slug, items, table_number, type, customer_phone, notes, address, customer_lat, customer_lng } = body;
@@ -20,6 +30,11 @@ export async function POST(req: NextRequest) {
     // --- Basic validation ---
     if (!restaurant_slug || !items || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json({ error: "Nedostaju podaci za narudzbinu" }, { status: 400 });
+    }
+
+    // --- Order type validation ---
+    if (type && !VALID_ORDER_TYPES.includes(type)) {
+      return NextResponse.json({ error: "Nevalidan tip narudzbine" }, { status: 400 });
     }
 
     // --- Input length limits ---
@@ -91,6 +106,12 @@ export async function POST(req: NextRequest) {
         unavailable.push(mi.name);
       }
 
+      // Quantity validation — must be positive integer, max 99
+      const qty = Math.floor(Number(item.quantity));
+      if (!qty || qty < 1 || qty > 99) {
+        return NextResponse.json({ error: `Nevalidna kolicina za stavku "${mi.name}". Dozvoljeno: 1-99.` }, { status: 400 });
+      }
+
       let basePrice = Number(mi.price);
       let variantName: string | null = null;
       let addonsPrice = 0;
@@ -110,12 +131,16 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      // Validate addons
+      // Validate addons (must belong to same restaurant and be available)
       if (item.addon_ids && item.addon_ids.length > 0) {
+        if (item.addon_ids.length > 20) {
+          return NextResponse.json({ error: "Maksimalno 20 dodataka po stavci" }, { status: 400 });
+        }
         const { data: addonData } = await supabaseAdmin
           .from("menu_item_addons")
           .select("id, name, price")
           .in("id", item.addon_ids)
+          .eq("restaurant_id", restaurant.id)
           .eq("available", true);
         if (addonData) {
           for (const addon of addonData) {
@@ -126,7 +151,6 @@ export async function POST(req: NextRequest) {
       }
 
       const totalItemPrice = basePrice + addonsPrice;
-      const qty = item.quantity || 1;
       serverTotal += totalItemPrice * qty;
 
       validatedItems.push({
