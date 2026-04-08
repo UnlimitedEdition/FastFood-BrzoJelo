@@ -3,33 +3,56 @@
 -- Pokreni u Supabase Dashboard → SQL Editor
 -- ============================================================
 
--- 1. Kreiraj auth korisnika (test@test.com / test123)
--- Supabase koristi bcrypt za hashovanje lozinki
-INSERT INTO auth.users (
-  id,
-  instance_id,
-  email,
-  encrypted_password,
-  email_confirmed_at,
-  created_at,
-  updated_at,
-  raw_app_meta_data,
-  raw_user_meta_data,
-  aud,
-  role
-) VALUES (
-  gen_random_uuid(),
-  '00000000-0000-0000-0000-000000000000',
-  'test@test.com',
-  crypt('test123', gen_salt('bf')),
-  NOW(),
-  NOW(),
-  NOW(),
-  '{"provider":"email","providers":["email"]}',
-  '{}',
-  'authenticated',
-  'authenticated'
-) ON CONFLICT (email) DO NOTHING;
+-- ============================================================
+-- NAJLAKSI NACIN: Kreiraj korisnika kroz Supabase Dashboard!
+-- Idi na Authentication → Users → Add User → Email
+-- Email: test@test.com | Password: test123
+-- Čekiraj "Auto Confirm User"
+-- PA ONDA POKRENI OSTATAK OVOG SKRIPTA (od linije "DO $$")
+-- ============================================================
+--
+-- AKO IPAK HOCES PREKO SQL-a, ovo radi:
+DO $create_user$
+DECLARE
+  v_uid UUID := gen_random_uuid();
+BEGIN
+  -- Proveri da li vec postoji
+  IF EXISTS (SELECT 1 FROM auth.users WHERE email = 'test@test.com') THEN
+    RAISE NOTICE 'Korisnik test@test.com vec postoji, preskace se kreiranje.';
+    RETURN;
+  END IF;
+
+  INSERT INTO auth.users (
+    id, instance_id, email, encrypted_password, email_confirmed_at,
+    created_at, updated_at, confirmation_token, recovery_token,
+    raw_app_meta_data, raw_user_meta_data, aud, role, is_super_admin
+  ) VALUES (
+    v_uid,
+    '00000000-0000-0000-0000-000000000000',
+    'test@test.com',
+    crypt('test123', gen_salt('bf')),
+    NOW(), NOW(), NOW(), '', '',
+    '{"provider":"email","providers":["email"]}',
+    '{"name":"Demo Vlasnik"}',
+    'authenticated',
+    'authenticated',
+    false
+  );
+
+  -- Supabase ZAHTEVA identities red — bez njega login NE RADI
+  INSERT INTO auth.identities (
+    id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at
+  ) VALUES (
+    v_uid,
+    v_uid,
+    'test@test.com',
+    jsonb_build_object('sub', v_uid::text, 'email', 'test@test.com', 'email_verified', true, 'phone_verified', false),
+    'email',
+    NOW(), NOW(), NOW()
+  );
+
+  RAISE NOTICE 'Korisnik test@test.com kreiran sa ID: %', v_uid;
+END $create_user$;
 
 -- Dohvati user ID
 DO $$
