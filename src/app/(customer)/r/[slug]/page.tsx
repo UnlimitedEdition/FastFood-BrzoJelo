@@ -29,6 +29,7 @@ export default function RestaurantMenuPage() {
   const [categories, setCategories] = useState<CategoryWithItems[]>([]);
   const [restaurantName, setRestaurantName] = useState("");
   const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
   const [validTable, setValidTable] = useState(true);
   const [activeOrders, setActiveOrders] = useState<{ orderId: string; total: number }[]>([]);
   const [showDetails, setShowDetails] = useState(false);
@@ -56,7 +57,11 @@ export default function RestaurantMenuPage() {
         .eq("slug", slug)
         .single();
 
-      if (!restaurant) return;
+      if (!restaurant) {
+        setNotFound(true);
+        setLoading(false);
+        return;
+      }
       setRestaurantName(restaurant.name);
 
       // Verify table token if present
@@ -138,6 +143,21 @@ export default function RestaurantMenuPage() {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-lg text-muted">Učitavanje menija...</div>
+      </div>
+    );
+  }
+
+  if (notFound) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-4">
+        <div className="text-6xl">🍔</div>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Restoran nije pronađen</h1>
+        <p className="text-center text-muted">
+          Restoran sa adresom <span className="font-semibold">&quot;/r/{slug}&quot;</span> ne postoji ili je uklonjen.
+        </p>
+        <Link href="/" className="mt-2 rounded-xl bg-brand px-6 py-3 font-semibold text-white transition hover:bg-brand-dark">
+          Nazad na početnu
+        </Link>
       </div>
     );
   }

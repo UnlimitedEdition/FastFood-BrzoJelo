@@ -118,6 +118,7 @@ html.dark ::-webkit-scrollbar-thumb { background: #444; border-radius: 4px; }
 .landing-hidden {
   opacity: 0;
   transform: translateY(24px);
+  animation: landing-fade-up 0.8s ease-out 1.5s forwards;
 }
 .landing-visible {
   animation: landing-fade-up 0.6s ease-out forwards;

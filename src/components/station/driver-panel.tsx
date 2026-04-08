@@ -156,10 +156,17 @@ export default function DriverPanel({ restaurantId, driverId, enableGps = true }
 
         const active = myDeliveries.find((d) => d.status === "na_putu");
         if (active) {
-          await supabase
-            .from("deliveries")
-            .update({ lat: pos.coords.latitude, lng: pos.coords.longitude })
-            .eq("id", active.id);
+          fetch("/api/deliveries", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "gps",
+              driver_id: driverId,
+              delivery_id: active.id,
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude,
+            }),
+          });
         }
       },
       () => {},
@@ -194,10 +201,11 @@ export default function DriverPanel({ restaurantId, driverId, enableGps = true }
   async function acceptDelivery() {
     if (!pendingAccept || !driverId) return;
     if (acceptTimerRef.current) clearInterval(acceptTimerRef.current);
-    await supabase.from("deliveries").update({
-      driver_id: driverId,
-      accepted_at: new Date().toISOString(),
-    }).eq("id", pendingAccept.id);
+    await fetch("/api/deliveries", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "accept", driver_id: driverId, delivery_id: pendingAccept.id }),
+    });
     setPendingAccept(null);
     await loadDeliveries();
   }
@@ -208,10 +216,11 @@ export default function DriverPanel({ restaurantId, driverId, enableGps = true }
   }
 
   async function pickupFromKitchen(deliveryId: string) {
-    await supabase.from("deliveries").update({
-      status: "preuzeta",
-      picked_up_at: new Date().toISOString(),
-    }).eq("id", deliveryId);
+    await fetch("/api/deliveries", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "pickup", driver_id: driverId, delivery_id: deliveryId }),
+    });
     await loadDeliveries();
   }
 
@@ -219,13 +228,15 @@ export default function DriverPanel({ restaurantId, driverId, enableGps = true }
     const flow = STATUS_FLOW[current];
     if (!flow) return;
 
+    let photoUrl: string | undefined;
+
     // If completing delivery, require photo first
     if (flow.next === "dostavljena") {
       if (!photoBlob) {
         setRequiresPhoto(true);
         return;
       }
-      // Upload photo
+      // Upload photo to storage (client-side — storage has its own policies)
       setUploadingPhoto(true);
       const fileName = `${deliveryId}-${Date.now()}.jpg`;
       const { data: uploadData } = await supabase.storage
@@ -234,35 +245,26 @@ export default function DriverPanel({ restaurantId, driverId, enableGps = true }
 
       if (uploadData) {
         const { data: urlData } = supabase.storage.from("delivery-photos").getPublicUrl(fileName);
-        await supabase.from("delivery_photos").insert({
-          delivery_id: deliveryId,
-          photo_url: urlData.publicUrl,
-        });
+        photoUrl = urlData.publicUrl;
       }
       setUploadingPhoto(false);
     }
 
-    await supabase.from("deliveries").update({
-      status: flow.next,
-      ...(flow.next === "dostavljena" ? { delivered_at: new Date().toISOString() } : {}),
-    }).eq("id", deliveryId);
+    // All DB operations go through API (service role)
+    await fetch("/api/deliveries", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "advance",
+        driver_id: driverId,
+        delivery_id: deliveryId,
+        photo_url: photoUrl,
+      }),
+    });
 
     if (flow.next === "dostavljena") {
       const delivery = myDeliveries.find((d) => d.id === deliveryId);
       if (delivery) {
-        await supabase.from("orders").update({ status: "recepcija" }).eq("id", delivery.order_id);
-
-        // Record earnings
-        const earningsAmount = Number(delivery.order?.total ?? 0) * 0.15; // 15% of order
-        if (driverId) {
-          await supabase.from("driver_earnings").insert({
-            driver_id: driverId,
-            order_id: delivery.order_id,
-            delivery_id: deliveryId,
-            amount: Math.round(earningsAmount),
-          });
-        }
-
         setCompletedOrder({ orderId: delivery.order_id, total: Number(delivery.order?.total ?? 0) });
         setPhotoBlob(null);
         setRequiresPhoto(false);
